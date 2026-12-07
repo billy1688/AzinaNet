@@ -1,0 +1,52 @@
+<?php
+
+use App\Services\AzinaNet\ChamDiem\ChamDiemDNS;
+use App\Services\AzinaNet\ChamDiem\ChamDiemDoDaoDongPing;
+use App\Services\AzinaNet\ChamDiem\ChamDiemJitter;
+use App\Services\AzinaNet\ChamDiem\ChamDiemMatGoi;
+use App\Services\AzinaNet\ChamDiem\ChamDiemPing;
+use App\Services\AzinaNet\ChamDiem\ChamDiemSong;
+use App\Services\AzinaNet\ChamDiem\ChamDiemTocDo;
+use App\Services\AzinaNet\PhanTich\PhanTichBangTan;
+use App\Services\AzinaNet\PhanTich\PhanTichDNS;
+use App\Services\AzinaNet\PhanTich\PhanTichJitter;
+use App\Services\AzinaNet\PhanTich\PhanTichKenhNghen;
+use App\Services\AzinaNet\PhanTich\PhanTichMatGoi;
+use App\Services\AzinaNet\PhanTich\PhanTichOnDinh;
+use App\Services\AzinaNet\PhanTich\PhanTichSongYeu;
+
+return [
+    // Khoa API cho app dien thoai gui du lieu do (header X-Api-Key).
+    'api_key' => env('AZINANET_API_KEY'),
+
+    /*
+     * Registry phan tich: moi phan la 1 class cai interface PhanTichPhan.
+     * Them/bot mot khia canh phan tich = them/bot 1 dong o day + class moi,
+     * khong sua class dieu phoi PhanTichGoiY.
+     */
+    'phan_tich' => [
+        PhanTichOnDinh::class,
+        PhanTichSongYeu::class,
+        PhanTichKenhNghen::class,
+        PhanTichJitter::class,
+        PhanTichMatGoi::class,
+        PhanTichDNS::class,
+        PhanTichBangTan::class,
+    ],
+
+    /*
+     * Registry cham diem on dinh: moi tieu chi la 1 class cai interface
+     * ChamDiemPhan kem diem toi da cua no. Tong diem toi da cua cac tieu chi
+     * AP DUNG duoc chuan hoa ve thang 100 (tieu chi khong ap dung bi loai
+     * khoi mau so). Them/bot tieu chi = them/bot 1 dong o day + class moi.
+     */
+    'cham_diem' => [
+        ['class' => ChamDiemPing::class, 'diem_toi_da' => 20],
+        ['class' => ChamDiemDoDaoDongPing::class, 'diem_toi_da' => 15],
+        ['class' => ChamDiemJitter::class, 'diem_toi_da' => 15],
+        ['class' => ChamDiemMatGoi::class, 'diem_toi_da' => 20],
+        ['class' => ChamDiemSong::class, 'diem_toi_da' => 15],
+        ['class' => ChamDiemTocDo::class, 'diem_toi_da' => 10],
+        ['class' => ChamDiemDNS::class, 'diem_toi_da' => 5],
+    ],
+];

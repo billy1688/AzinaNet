@@ -1,0 +1,36 @@
+# AzinaNet — Định danh chuẩn giao diện
+
+Nguồn chuẩn duy nhất cho mọi chữ hiển thị của AzinaNet. Một khái niệm một tên chuẩn.
+Từ/khái niệm chưa có trong bảng này thì không tự đặt — hỏi Billy, anh thống nhất xong mới thêm vào bảng rồi mới dùng.
+Các chuỗi hiển thị sống ở `lang/vi/azinanet.php` (bản Anh tương ứng ở `lang/en/azinanet.php`).
+
+| Khái niệm | Tên chuẩn |
+|---|---|
+| App | AzinaNet |
+| Trang chủ module | Tổng quan mạng nhà |
+| Xếp hạng theo khu | Xếp hạng khu vực theo độ ổn định |
+| Một phiên đo tại 1 khu | Lượt đo |
+| Danh sách các lượt | Lịch sử lượt đo |
+| Chi tiết 1 lượt | Chi tiết lượt đo |
+| Mẫu theo thời gian trong 1 lượt | Mẫu đo theo thời gian |
+| Mạng Wi-Fi quét được quanh điểm đo | Mạng hàng xóm quét được |
+| Điểm 0–100 của 1 lượt | Điểm ổn định |
+| Bảng cấu thành điểm | Chi tiết chấm điểm |
+| Gợi ý sinh từ phân tích | Gợi ý |
+| Mức gợi ý thấp nhất | Thông tin |
+| Mức gợi ý giữa | Cảnh báo |
+| Mức gợi ý cao nhất | Nghiêm trọng |
+| Thiết bị quét được trong LAN | Thiết bị trong mạng LAN |
+| File log của 1 lượt | Log của lượt |
+| Lượt chưa có file log | Chưa có log |
+| Tiêu chí không đủ dữ liệu để chấm | Không áp dụng |
+| Khu vực đo (người đo tự nhập) | Khu vực |
+
+Tiêu chí chấm điểm (tên chuẩn): Ping trung bình · Dao động ping · Jitter · Mất gói · Sóng Wi-Fi · Rớt tốc độ trong phiên · DNS.
+
+## Nguyên tắc thiết kế đã chốt (Billy, 08/12/2026)
+
+- **Luồng đo/phân tích/chấm điểm là danh sách đăng ký (registry) các class độc lập theo interface chung** — mỗi class phụ trách đo/phân tích/chấm đúng 1 phần, luồng có thể thêm bớt class, không code chết danh sách bước trong class quy trình/điều phối. Phía máy chủ: `PhanTichPhan` + registry `azinanet.phan_tich`, `ChamDiemPhan` + registry `azinanet.cham_diem` trong `config/azinanet.php`. GĐ2 app điện thoại theo cùng nguyên tắc với interface dự kiến `CongDoLuong` + registry tương ứng.
+- **Log cũng theo module**: một class dùng chung duy nhất chạm file log (`GhiLogLuotDo`), chuẩn ở `docs/chuan-log.md`.
+- **Chấm điểm minh bạch**: công thức và trọng số ở `docs/cham-diem.md`, chi tiết từng tiêu chí hiện trên trang chi tiết lượt đo.
+- Giao diện chỉ làm giao diện — không seed dữ liệu nghiệp vụ mẫu; tên khu do người đo tự nhập khi đo.
