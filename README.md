@@ -1,4 +1,4 @@
-# Laravel Core Starter
+# AzinaNet
 
 Khuôn tạo dự án Laravel mới, chỉ chứa nền tảng dùng chung: tài khoản, phân quyền, giao diện và công cụ kiểm tra. Không chứa nghiệp vụ của Azinalogi, HTVH hay dự án khác.
 
@@ -71,3 +71,15 @@ php artisan view:cache
 ```
 
 Pint, PHPStan và Pest phải đạt trước bàn giao. Bộ test bao phủ quyền server, chống tự nâng quyền, bảo vệ admin cuối cùng, tạo admin, catalog dịch, các trang core và modal validation. QA trình duyệt bổ sung việc hiển thị desktop/mobile, menu, dropdown, focus, lưu form từ header và xác nhận xóa.
+
+
+
+
+## AzinaNet (dự án đúc từ Laravel Core Starter @ 8faf148fe58b100d6ea8c6e5be52ceed95e38296)
+
+App đo và tối ưu mạng nhà: app Android (GĐ2) là đầu đo di động cầm đi từng khu vực trong nhà; máy chủ này (Laravel, cổng 8764) là nơi lưu dữ liệu, chấm điểm ổn định, phân tích và gợi ý.
+
+- CSS: chỉ Bootstrap 5.3 (theo core). Chủ đề: **xanh dương mạng (network blue)** — màu chính `#0057b8` khai báo ở `resources/scss/bootstrap.scss`, tối giản theo `docs/ui-standard-v1.md`.
+- Kiến trúc module hoá theo registry: phân tích theo interface `PhanTichPhan` (registry `azinanet.phan_tich`), chấm điểm theo interface `ChamDiemPhan` (registry `azinanet.cham_diem`) — xem `docs/dinh-danh-chuan.md`, `docs/cham-diem.md`, `docs/chuan-log.md`.
+- API cho điện thoại: `GET /api/v1/ping-health` (không cần khoá), `POST /api/v1/luot-do` (header `X-Api-Key`, khoá ở biến `AZINANET_API_KEY` trong `.env`).
+- Giao diện chỉ làm giao diện: không seed dữ liệu nghiệp vụ mẫu; tên khu do người đo tự nhập.

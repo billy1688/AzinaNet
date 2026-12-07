@@ -1,4 +1,6 @@
 // Bootstrap is the only CSS framework. Shared core styles follow its utilities.
+$primary: #0057b8;
+$link-color: #0057b8;
 @import "bootstrap/scss/bootstrap";
 body { font-size: .875rem; }
 .core-auth-width { max-width: 28rem; }

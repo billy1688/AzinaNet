@@ -56,3 +56,13 @@ tests/Feature/<ChucNang>/          # Kiểm thử của chức năng
 
 - Setup dùng `app:ensure-key`, không xoay APP_KEY đã tồn tại. Đổi khóa là thao tác quản trị riêng, không tự thực hiện khi cài lại.
 - Giữ composer.lock/package-lock.json trong Git; dùng composer install và npm ci. Không dùng constraint `*` cho dependency trực tiếp.
+
+
+
+
+## Quy ước riêng của AzinaNet (Billy chốt 08/12/2026)
+
+- **Luồng đo/phân tích là danh sách đăng ký các class độc lập theo interface chung** — cấm code chết danh sách bước trong class quy trình. Phân tích: interface `PhanTichPhan` + registry `azinanet.phan_tich` trong `config/azinanet.php`; điều phối là `PhanTichGoiY`, quy trình nhận là `QuyTrinhNhanLuotDo`.
+- **Chấm điểm là registry các class tiêu chí theo interface `ChamDiemPhan`** — cấm code chết công thức tổng trong class điều phối `PhanTichOnDinh`. Trọng số/điểm tối đa của từng tiêu chí nằm ở registry `azinanet.cham_diem`; công thức ở `docs/cham-diem.md`.
+- **Log theo `docs/chuan-log.md`**: một lượt đo đúng một file log, chỉ `GhiLogLuotDo` được chạm vào file log lượt đo.
+- Tên hiển thị theo `docs/dinh-danh-chuan.md`; chưa có trong bảng thì hỏi Billy trước khi dùng.
