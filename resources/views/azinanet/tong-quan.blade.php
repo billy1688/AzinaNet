@@ -10,11 +10,15 @@
                     <h3 class="h6 fw-medium mb-3">{{ __('azinanet.do_web.tieu_de') }}</h3>
                     <form method="POST" action="{{ route('azinanet.do-web.store') }}" class="row g-2 align-items-end">
                         @csrf
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <label class="form-label" for="ten_khu">{{ __('azinanet.do_web.ten_khu') }}</label>
                             <input class="form-control" id="ten_khu" name="ten_khu" required maxlength="255" placeholder="{{ __('azinanet.do_web.goi_y_ten_khu') }}">
                         </div>
                         <div class="col-md-3">
+                            <label class="form-label" for="khu_vuc_hanh_chinh">{{ __('azinanet.do_web.khu_vuc') }}</label>
+                            <input class="form-control" id="khu_vuc_hanh_chinh" name="khu_vuc_hanh_chinh" maxlength="255" placeholder="{{ __('azinanet.do_web.goi_y_khu_vuc') }}">
+                        </div>
+                        <div class="col-md-2">
                             <label class="form-label" for="thoi_luong">{{ __('azinanet.do_web.thoi_luong') }}</label>
                             <select class="form-select" id="thoi_luong" name="thoi_luong">
                                 <option value="30" selected>30 {{ __('azinanet.do_web.giay') }}</option>

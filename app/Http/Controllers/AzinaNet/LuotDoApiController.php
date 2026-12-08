@@ -21,11 +21,13 @@ class LuotDoApiController extends Controller
     public function store(NhanLuotDoRequest $request, QuyTrinhNhanLuotDo $quyTrinh): JsonResponse
     {
         $ketQua = $quyTrinh->nhan($request->validated());
+        $trungLap = $ketQua['trung_lap'];
 
         return response()->json([
             'id' => $ketQua['luot_do']->id,
             'diem_on_dinh' => $ketQua['diem_on_dinh'],
             'so_goi_y' => $ketQua['so_goi_y'],
-        ], 201);
+            'trung_lap' => $trungLap,
+        ], $trungLap ? 200 : 201);
     }
 }

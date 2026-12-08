@@ -16,13 +16,19 @@ class LuotDoController extends Controller
     public function index(): View
     {
         return view('azinanet.luot-do.index', [
-            'luotDo' => LuotDo::query()->orderByDesc('id')->paginate(20),
+            'luotDo' => LuotDo::query()->with('ketLuanChinh')->orderByDesc('id')->paginate(20),
         ]);
     }
 
     public function show(LuotDo $luotDo, GhiLogLuotDo $ghiLog): View
     {
-        $luotDo->load(['mauDo' => fn ($query) => $query->orderBy('thoi_diem'), 'mangHangXom', 'goiYToiUu', 'diemThanhPhan']);
+        $luotDo->load([
+            'mauDo' => fn ($query) => $query->orderBy('thoi_diem'),
+            'mangHangXom',
+            'goiYToiUu',
+            'diemThanhPhan',
+            'ketLuanChanDoan' => fn ($query) => $query->orderByDesc('la_ket_luan_chinh')->orderByDesc('do_tin_cay'),
+        ]);
 
         return view('azinanet.luot-do.show', [
             'luotDo' => $luotDo,

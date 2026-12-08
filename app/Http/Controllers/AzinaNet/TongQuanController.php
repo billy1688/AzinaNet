@@ -17,7 +17,7 @@ class TongQuanController extends Controller
     {
         return view('azinanet.tong-quan', [
             'xepHangKhu' => $soSanhKhuVuc->xepHang(),
-            'luotDoGanNhat' => LuotDo::query()->orderByDesc('id')->limit(10)->get(),
+            'luotDoGanNhat' => LuotDo::query()->with('ketLuanChinh')->orderByDesc('id')->limit(10)->get(),
             'goiYMoiNhat' => GoiYToiUu::query()->orderByDesc('id')->limit(10)->get(),
         ]);
     }

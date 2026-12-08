@@ -9,6 +9,40 @@
                 <div class="alert alert-primary" role="alert">{{ __('azinanet.do_web.dang_do') }}</div>
                 <script>setTimeout(function () { location.reload(); }, 5000);</script>
             @endif
+            @if($luotDo->ketLuanChanDoan->isNotEmpty())
+                @php($ketLuanChinh = $luotDo->ketLuanChanDoan->firstWhere('la_ket_luan_chinh', true) ?? $luotDo->ketLuanChanDoan->first())
+                <div class="bg-white overflow-hidden shadow-sm rounded-3 mb-4 border border-2 border-primary">
+                    <div class="p-3 text-body">
+                        <h3 class="h6 fw-medium mb-3">{{ __('azinanet.luot_do.ket_luan') }}</h3>
+                        @if($ketLuanChinh !== null)
+                            <div class="mb-3">
+                                <span class="badge bg-primary">{{ __('azinanet.chan_doan.lop.'.$ketLuanChinh->lop_nguyen_nhan) }}</span>
+                                <span class="badge bg-secondary">{{ __('azinanet.luot_do.do_tin_cay', ['tin_cay' => $ketLuanChinh->do_tin_cay]) }}</span>
+                                <p class="h5 mt-2 mb-2">{{ $ketLuanChinh->tieu_de }}</p>
+                                @if(!empty($ketLuanChinh->hanh_dong))
+                                    <ul class="mb-0">
+                                        @foreach($ketLuanChinh->hanh_dong as $hanhDong)
+                                            <li>{{ $hanhDong }}</li>
+                                        @endforeach
+                                    </ul>
+                                @endif
+                            </div>
+                        @endif
+                        @php($thuTuLop = ['thiet_bi_dau_cuoi' => 1, 'wifi_nha' => 2, 'nha_mang' => 3, 'dns_dich_vu' => 4, 'chua_ro' => 5])
+                        @php($ketLuanPhu = $luotDo->ketLuanChanDoan->reject(fn ($kl) => $ketLuanChinh !== null && $kl->id === $ketLuanChinh->id)->sortBy(fn ($kl) => $thuTuLop[$kl->lop_nguyen_nhan] ?? 99))
+                        @if($ketLuanPhu->isNotEmpty())
+                            <hr>
+                            <p class="fw-medium mb-2">{{ __('azinanet.luot_do.ket_luan_phu') }}</p>
+                            @foreach($ketLuanPhu as $kl)
+                                <div class="mb-2">
+                                    <span class="badge bg-secondary">{{ __('azinanet.chan_doan.lop.'.$kl->lop_nguyen_nhan) }}</span>
+                                    <span class="small text-body">{{ $kl->tieu_de }}</span>
+                                </div>
+                            @endforeach
+                        @endif
+                    </div>
+                </div>
+            @endif
             <div class="bg-white overflow-hidden shadow-sm rounded-3 mb-4">
                 <div class="p-3 text-body">
                     <h3 class="h6 fw-medium mb-3">{{ __('azinanet.luot_do.thong_so') }}</h3>
@@ -30,6 +64,8 @@
                                 <tr><th>{{ __('azinanet.cot.mat_goi_tb') }}</th><td>{{ $luotDo->ti_le_mat_goi ?? '—' }}</td>
                                     <th>{{ __('azinanet.cot.dns') }}</th><td>{{ $luotDo->dns_ms ?? '—' }}</td></tr>
                                 <tr><th>{{ __('azinanet.cot.dns_ung_vien') }}</th><td>{{ $luotDo->dns_ung_vien_ms ?? '—' }}</td>
+                                    <th>{{ __('azinanet.cot.khu_vuc_hanh_chinh') }}</th><td>{{ $luotDo->khu_vuc_hanh_chinh ?? '—' }}</td></tr>
+                                <tr><th>{{ __('azinanet.cot.nha_mang') }}</th><td>{{ $luotDo->nha_mang ?? '—' }}{{ $luotDo->asn ? ' ('.$luotDo->asn.')' : '' }}</td>
                                     <th></th><td></td></tr>
                             </tbody>
                         </table>

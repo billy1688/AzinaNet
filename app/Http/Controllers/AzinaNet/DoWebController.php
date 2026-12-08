@@ -18,9 +18,10 @@ class DoWebController extends Controller
         $duLieu = $request->validate([
             'ten_khu' => ['required', 'string', 'max:255'],
             'thoi_luong' => ['required', 'integer', 'in:30,60'],
+            'khu_vuc_hanh_chinh' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $luotDo = $quyTrinh->batDau($duLieu['ten_khu'], (int) $duLieu['thoi_luong']);
+        $luotDo = $quyTrinh->batDau($duLieu['ten_khu'], (int) $duLieu['thoi_luong'], $duLieu['khu_vuc_hanh_chinh'] ?? null);
 
         return redirect()->route('azinanet.luot-do.show', $luotDo);
     }
