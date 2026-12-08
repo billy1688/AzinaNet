@@ -5,6 +5,10 @@
 
     <div class="py-3">
         <div class="container-fluid mx-auto px-md-3 px-lg-4">
+            @if($luotDo->trang_thai === 'dang_do')
+                <div class="alert alert-primary" role="alert">{{ __('azinanet.do_web.dang_do') }}</div>
+                <script>setTimeout(function () { location.reload(); }, 5000);</script>
+            @endif
             <div class="bg-white overflow-hidden shadow-sm rounded-3 mb-4">
                 <div class="p-3 text-body">
                     <h3 class="h6 fw-medium mb-3">{{ __('azinanet.luot_do.thong_so') }}</h3>
@@ -13,6 +17,8 @@
                             <tbody>
                                 <tr><th>{{ __('azinanet.cot.khu') }}</th><td>{{ $luotDo->ten_khu }}</td>
                                     <th>{{ __('azinanet.cot.thiet_bi_do') }}</th><td>{{ $luotDo->ten_thiet_bi ?? '—' }}</td></tr>
+                                <tr><th>{{ __('azinanet.cot.nguon_do') }}</th><td>{{ __('azinanet.nguon_do.'.$luotDo->nguon_do) }}</td>
+                                    <th>{{ __('azinanet.cot.trang_thai') }}</th><td>{{ __('azinanet.trang_thai.'.$luotDo->trang_thai) }}</td></tr>
                                 <tr><th>{{ __('azinanet.cot.ssid') }}</th><td>{{ $luotDo->ssid ?? '—' }}</td>
                                     <th>{{ __('azinanet.cot.bang_tan') }} / {{ __('azinanet.cot.kenh') }}</th><td>{{ $luotDo->bang_tan ?? '—' }} / {{ $luotDo->kenh ?? '—' }}</td></tr>
                                 <tr><th>{{ __('azinanet.cot.song_dbm') }}</th><td>{{ $luotDo->cuong_do_song_dbm ?? '—' }}</td>
@@ -23,6 +29,8 @@
                                     <th>{{ __('azinanet.cot.jitter') }}</th><td>{{ $luotDo->jitter_tb_ms ?? '—' }}</td></tr>
                                 <tr><th>{{ __('azinanet.cot.mat_goi_tb') }}</th><td>{{ $luotDo->ti_le_mat_goi ?? '—' }}</td>
                                     <th>{{ __('azinanet.cot.dns') }}</th><td>{{ $luotDo->dns_ms ?? '—' }}</td></tr>
+                                <tr><th>{{ __('azinanet.cot.dns_ung_vien') }}</th><td>{{ $luotDo->dns_ung_vien_ms ?? '—' }}</td>
+                                    <th></th><td></td></tr>
                             </tbody>
                         </table>
                     </div>

@@ -5,6 +5,29 @@
 
     <div class="py-3">
         <div class="container-fluid mx-auto px-md-3 px-lg-4">
+            <div class="bg-white overflow-hidden shadow-sm rounded-3 mb-4">
+                <div class="p-3 text-body">
+                    <h3 class="h6 fw-medium mb-3">{{ __('azinanet.do_web.tieu_de') }}</h3>
+                    <form method="POST" action="{{ route('azinanet.do-web.store') }}" class="row g-2 align-items-end">
+                        @csrf
+                        <div class="col-md-6">
+                            <label class="form-label" for="ten_khu">{{ __('azinanet.do_web.ten_khu') }}</label>
+                            <input class="form-control" id="ten_khu" name="ten_khu" required maxlength="255" placeholder="{{ __('azinanet.do_web.goi_y_ten_khu') }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="thoi_luong">{{ __('azinanet.do_web.thoi_luong') }}</label>
+                            <select class="form-select" id="thoi_luong" name="thoi_luong">
+                                <option value="30" selected>30 {{ __('azinanet.do_web.giay') }}</option>
+                                <option value="60">60 {{ __('azinanet.do_web.giay') }}</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-primary w-100" type="submit">{{ __('azinanet.do_web.nut') }}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
             @if($luotDoGanNhat->isEmpty())
                 <div class="bg-white overflow-hidden shadow-sm rounded-3">
                     <div class="p-3 text-body">{{ __('azinanet.tong_quan.trong') }}</div>

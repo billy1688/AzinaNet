@@ -11,7 +11,7 @@ return [
         'xep_hang_khu' => 'Xếp hạng khu vực theo độ ổn định',
         'luot_gan_nhat' => 'Lượt đo gần nhất',
         'goi_y_moi_nhat' => 'Gợi ý mới nhất',
-        'trong' => 'Chưa có dữ liệu đo. Dữ liệu sẽ xuất hiện khi app điện thoại gửi lượt đo đầu tiên về.',
+        'trong' => 'Chưa có dữ liệu đo. Hãy bấm Đo ngay trên máy chủ ở trên, hoặc chờ app điện thoại gửi lượt đo về.',
     ],
     'luot_do' => [
         'tieu_de' => 'Lịch sử lượt đo',
@@ -24,6 +24,24 @@ return [
         'log' => 'Log của lượt',
         'chua_co_log' => 'Chưa có log',
         'khong_ap_dung' => 'Không áp dụng',
+    ],
+    'do_web' => [
+        'tieu_de' => 'Đo ngay trên máy chủ',
+        'ten_khu' => 'Khu vực',
+        'thoi_luong' => 'Thời lượng đo',
+        'giay' => 'giây',
+        'nut' => 'Đo ngay',
+        'goi_y_ten_khu' => 'Tại máy Mint',
+        'dang_do' => 'Đang đo — trang sẽ tự tải lại sau 5 giây.',
+    ],
+    'trang_thai' => [
+        'dang_do' => 'Đang đo',
+        'hoan_thanh' => 'Hoàn thành',
+        'loi' => 'Lỗi',
+    ],
+    'nguon_do' => [
+        'web' => 'Đo trên web',
+        'dien_thoai' => 'Điện thoại',
     ],
     'thiet_bi' => [
         'tieu_de' => 'Thiết bị trong mạng LAN',
@@ -60,6 +78,9 @@ return [
         'muc_do' => 'Mức độ',
         'noi_dung' => 'Nội dung',
         'tieu_chi' => 'Tiêu chí',
+        'trang_thai' => 'Trạng thái',
+        'nguon_do' => 'Nguồn đo',
+        'dns_ung_vien' => 'DNS ứng viên (ms)',
         'diem_dat' => 'Điểm đạt / tối đa',
         'ly_do' => 'Lý do trừ',
         'co' => 'Có',

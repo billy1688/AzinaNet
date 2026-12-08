@@ -11,7 +11,7 @@ return [
         'xep_hang_khu' => 'Area ranking by stability',
         'luot_gan_nhat' => 'Latest measurement runs',
         'goi_y_moi_nhat' => 'Latest suggestions',
-        'trong' => 'No measurement data yet. Data appears when the phone app sends its first run.',
+        'trong' => 'No measurement data yet. Press Measure on the server above, or wait for the phone app to send a run.',
     ],
     'luot_do' => [
         'tieu_de' => 'Measurement history',
@@ -24,6 +24,24 @@ return [
         'log' => 'Run log',
         'chua_co_log' => 'No log yet',
         'khong_ap_dung' => 'Not applicable',
+    ],
+    'do_web' => [
+        'tieu_de' => 'Measure on the server now',
+        'ten_khu' => 'Area',
+        'thoi_luong' => 'Duration',
+        'giay' => 'seconds',
+        'nut' => 'Measure now',
+        'goi_y_ten_khu' => 'At the Mint server',
+        'dang_do' => 'Measuring — this page reloads in 5 seconds.',
+    ],
+    'trang_thai' => [
+        'dang_do' => 'Measuring',
+        'hoan_thanh' => 'Completed',
+        'loi' => 'Failed',
+    ],
+    'nguon_do' => [
+        'web' => 'Web measurement',
+        'dien_thoai' => 'Phone',
     ],
     'thiet_bi' => [
         'tieu_de' => 'Devices on the LAN',
@@ -62,6 +80,9 @@ return [
         'tieu_chi' => 'Criterion',
         'diem_dat' => 'Score / max',
         'ly_do' => 'Deduction reason',
+        'trang_thai' => 'Status',
+        'nguon_do' => 'Source',
+        'dns_ung_vien' => 'Candidate DNS (ms)',
         'co' => 'Yes',
         'khong' => 'No',
     ],

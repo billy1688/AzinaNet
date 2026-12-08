@@ -25,12 +25,20 @@ Các chuỗi hiển thị sống ở `lang/vi/azinanet.php` (bản Anh tương �
 | Lượt chưa có file log | Chưa có log |
 | Tiêu chí không đủ dữ liệu để chấm | Không áp dụng |
 | Khu vực đo (người đo tự nhập) | Khu vực |
+| Form máy chủ tự đo trên web | Đo ngay trên máy chủ |
+| Trạng thái lượt đang chạy đo | Đang đo |
+| Trạng thái lượt đo xong | Hoàn thành |
+| Trạng thái lượt đo bị lỗi | Lỗi |
+| Lượt do máy chủ tự đo | Đo trên web |
+| Lượt do điện thoại gửi về | Điện thoại |
+| Nguồn của lượt đo | Nguồn đo |
+| DNS ứng viên để đối chiếu (1.1.1.1) | DNS ứng viên |
 
 Tiêu chí chấm điểm (tên chuẩn): Ping trung bình · Dao động ping · Jitter · Mất gói · Sóng Wi-Fi · Rớt tốc độ trong phiên · DNS.
 
 ## Nguyên tắc thiết kế đã chốt (Billy, 08/12/2026)
 
-- **Luồng đo/phân tích/chấm điểm là danh sách đăng ký (registry) các class độc lập theo interface chung** — mỗi class phụ trách đo/phân tích/chấm đúng 1 phần, luồng có thể thêm bớt class, không code chết danh sách bước trong class quy trình/điều phối. Phía máy chủ: `PhanTichPhan` + registry `azinanet.phan_tich`, `ChamDiemPhan` + registry `azinanet.cham_diem` trong `config/azinanet.php`. GĐ2 app điện thoại theo cùng nguyên tắc với interface dự kiến `CongDoLuong` + registry tương ứng.
+- **Luồng đo/phân tích/chấm điểm là danh sách đăng ký (registry) các class độc lập theo interface chung** — mỗi class phụ trách đo/phân tích/chấm đúng 1 phần, luồng có thể thêm bớt class, không code chết danh sách bước trong class quy trình/điều phối. Phía máy chủ: `PhanTichPhan` + registry `azinanet.phan_tich`, `ChamDiemPhan` + registry `azinanet.cham_diem` trong `config/azinanet.php`. GĐ2 app điện thoại theo cùng nguyên tắc với interface `CongDoLuong` + registry tương ứng. Đo trên web ở máy chủ đã cài interface này: các bộ đo ở `app/Services/AzinaNet/DoLuong/` (`BoDoPing` · `BoDoWifi` · `BoDoDNS` · `BoDoTocDo` · `BoQuetThietBiLAN`), registry `azinanet.bo_do`, lệnh hệ thống chỉ qua class dùng chung `ChayLenhHeThong`.
 - **Log cũng theo module**: một class dùng chung duy nhất chạm file log (`GhiLogLuotDo`), chuẩn ở `docs/chuan-log.md`.
 - **Chấm điểm minh bạch**: công thức và trọng số ở `docs/cham-diem.md`, chi tiết từng tiêu chí hiện trên trang chi tiết lượt đo.
 - Giao diện chỉ làm giao diện — không seed dữ liệu nghiệp vụ mẫu; tên khu do người đo tự nhập khi đo.
