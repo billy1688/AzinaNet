@@ -7,9 +7,14 @@ use App\Services\AzinaNet\ChamDiem\ChamDiemMatGoi;
 use App\Services\AzinaNet\ChamDiem\ChamDiemPing;
 use App\Services\AzinaNet\ChamDiem\ChamDiemSong;
 use App\Services\AzinaNet\ChamDiem\ChamDiemTocDo;
+use App\Services\AzinaNet\ChanDoan\ChanDoanDNS;
+use App\Services\AzinaNet\ChanDoan\ChanDoanNhaMang;
+use App\Services\AzinaNet\ChanDoan\ChanDoanThietBiDauCuoi;
+use App\Services\AzinaNet\ChanDoan\ChanDoanWifiNha;
 use App\Services\AzinaNet\DoLuong\BoDoDNS;
 use App\Services\AzinaNet\DoLuong\BoDoPing;
 use App\Services\AzinaNet\DoLuong\BoDoTocDo;
+use App\Services\AzinaNet\DoLuong\BoDoTraceroute;
 use App\Services\AzinaNet\DoLuong\BoDoWifi;
 use App\Services\AzinaNet\DoLuong\BoQuetThietBiLAN;
 use App\Services\AzinaNet\PhanTich\PhanTichBangTan;
@@ -58,16 +63,30 @@ return [
     /*
      * Registry bo do (do tren web, may chu tu do): moi bo do la 1 class cai
      * interface CongDoLuong, chi do dung mot phan. Thu tu chay cua phien:
-     * wifi -> ping -> dns -> toc do -> quet LAN.
+     * wifi -> ping -> traceroute -> dns -> toc do -> quet LAN.
      * Them/bot bo do = them/bot 1 dong o day + class moi,
      * khong sua class dieu phoi QuyTrinhDoWeb.
      */
     'bo_do' => [
         BoDoWifi::class,
         BoDoPing::class,
+        BoDoTraceroute::class,
         BoDoDNS::class,
         BoDoTocDo::class,
         BoQuetThietBiLAN::class,
+    ],
+
+    /*
+     * Registry chan doan 4 lop: moi lop nguyen nhan la 1 class cai interface
+     * ChanDoanPhan (thiet bi dau cuoi / wifi trong nha / nha mang / dns-dich vu).
+     * QuyTrinhChanDoan chi dieu phoi: chay tat ca, chon do tin cay cao nhat
+     * lam ket luan chinh. Them/bot lop = them/bot 1 dong o day + class moi.
+     */
+    'chan_doan' => [
+        ChanDoanThietBiDauCuoi::class,
+        ChanDoanWifiNha::class,
+        ChanDoanNhaMang::class,
+        ChanDoanDNS::class,
     ],
 
     // Boi canh do tren web: gateway va card mang cua may chu Mint.

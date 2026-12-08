@@ -13,6 +13,9 @@ use Throwable;
  * dBm = %/2 - 100 (cong thuc quy doi chat luong song thong dung).
  * Kem 3 mau song cua mang dang noi cach nhau 2 giay o khoa 'mau_song'
  * de quy trinh gan vao cac MauDo dau phien.
+ * Mang dang noi kem 'toc_do_link_mbps' (truong RATE cua nmcli, vd "270 Mbit/s"):
+ * toc do lien ket ma thiet bi thuong luong duoc voi bo phat — bang chung cho
+ * chan doan lop thiet bi dau cuoi (song manh ma link thap = tran cua may do).
  */
 class BoDoWifi implements CongDoLuong
 {
@@ -26,7 +29,7 @@ class BoDoWifi implements CongDoLuong
     public function do(array $boiCanh): array
     {
         $ketQua = $this->lenh->chay(
-            ['nmcli', '-t', '-f', 'IN-USE,SSID,BSSID,MODE,CHAN,FREQ,SIGNAL', 'dev', 'wifi', 'list', '--rescan', 'yes'],
+            ['nmcli', '-t', '-f', 'IN-USE,SSID,BSSID,MODE,CHAN,FREQ,RATE,SIGNAL', 'dev', 'wifi', 'list', '--rescan', 'yes'],
             30,
         );
         $phanTich = $this->phanTichDanhSachWifi($ketQua['ra']);
@@ -55,10 +58,11 @@ class BoDoWifi implements CongDoLuong
     }
 
     /**
-     * Parse output "nmcli -t -f IN-USE,SSID,BSSID,MODE,CHAN,FREQ,SIGNAL dev wifi list".
+     * Parse output "nmcli -t -f IN-USE,SSID,BSSID,MODE,CHAN,FREQ,RATE,SIGNAL dev wifi list".
      * Dinh dang -t: dau ':' tach truong, ':' trong BSSID duoc escape thanh '\:'.
+     * Output 7 truong (khong co RATE, nmcli ban cu) van parse duoc, link = null.
      *
-     * @return array{dang_noi: array{ssid: string, bssid: string|null, bang_tan: string, kenh: int, cuong_do_song_dbm: float}|null, hang_xom: list<array{ssid: string, bssid: string|null, bang_tan: string, kenh: int, cuong_do_song_dbm: float}>}
+     * @return array{dang_noi: array{ssid: string, bssid: string|null, bang_tan: string, kenh: int, cuong_do_song_dbm: float, toc_do_link_mbps: int|null}|null, hang_xom: list<array{ssid: string, bssid: string|null, bang_tan: string, kenh: int, cuong_do_song_dbm: float}>}
      */
     public function phanTichDanhSachWifi(string $ra): array
     {
@@ -73,7 +77,9 @@ class BoDoWifi implements CongDoLuong
             if (count($truong) < 7) {
                 continue;
             }
-            [$dangDung, $ssid, $bssid, , $kenh, $tanSo, $tinHieu] = $truong;
+            [$dangDung, $ssid, $bssid, , $kenh, $tanSo] = $truong;
+            $coRate = count($truong) >= 8;
+            $tinHieu = $coRate ? $truong[7] : $truong[6];
             $tanSoMHz = (int) preg_replace('/\D/', '', $tanSo);
             $banGhi = [
                 'ssid' => $ssid,
@@ -83,13 +89,25 @@ class BoDoWifi implements CongDoLuong
                 'cuong_do_song_dbm' => $this->sangDbm((int) $tinHieu),
             ];
             if ($dangDung === '*') {
-                $dangNoi = $banGhi;
+                $dangNoi = array_merge($banGhi, [
+                    'toc_do_link_mbps' => $coRate ? $this->phanTichRate($truong[6]) : null,
+                ]);
             } elseif ($ssid !== '') {
                 $hangXom[] = $banGhi;
             }
         }
 
         return ['dang_noi' => $dangNoi, 'hang_xom' => $hangXom];
+    }
+
+    /** Parse truong RATE cua nmcli (dang "270 Mbit/s") thanh Mbps, null neu khong co so. */
+    public function phanTichRate(string $rate): ?int
+    {
+        if (preg_match('/(\d+)/', $rate, $khop) !== 1) {
+            return null;
+        }
+
+        return (int) $khop[1];
     }
 
     /** Parse output "nmcli -t -f IN-USE,SIGNAL dev wifi list" lay song mang dang noi (dBm). */

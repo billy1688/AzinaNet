@@ -24,15 +24,17 @@ class QuyTrinhDoWeb
         private DanhSachBoDo $danhSachBoDo,
         private QuyTrinhNhanLuotDo $quyTrinhNhan,
         private GhiLogLuotDo $ghiLog,
+        private PhatHienNhaMang $phatHienNhaMang,
     ) {}
 
-    public function batDau(string $tenKhu, int $thoiLuong): LuotDo
+    public function batDau(string $tenKhu, int $thoiLuong, ?string $khuVucHanhChinh = null): LuotDo
     {
         $luotDo = LuotDo::create([
             'ten_khu' => $tenKhu,
             'ten_thiet_bi' => 'Máy chủ Mint',
             'nguon_do' => 'web',
             'trang_thai' => 'dang_do',
+            'khu_vuc_hanh_chinh' => $khuVucHanhChinh,
             'bat_dau_luc' => now(),
         ]);
 
@@ -80,9 +82,22 @@ class QuyTrinhDoWeb
         }
         unset($payload['mau_song']);
 
+        // Giu ping_internet_ms trong payload: chan doan lop nha mang can no lam bang chung.
         if (isset($payload['ping_internet_ms'])) {
             $this->ghiLog->ghiBuoc($luotDo->id, 'DO-WEB', 'ping_internet_ms='.(is_numeric($payload['ping_internet_ms']) ? (string) round((float) $payload['ping_internet_ms'], 2) : '-'));
-            unset($payload['ping_internet_ms']);
+        }
+
+        // Phat hien nha mang qua IP cong cong cua chinh may chu (tra cuu bo tro,
+        // loi thi tra null va bo qua). Khu vuc chi dien khi nguoi dung khong nhap tay.
+        $thongTinMang = $this->phatHienNhaMang->tra();
+        if ($thongTinMang !== null) {
+            $payload['nha_mang'] = $thongTinMang['nha_mang'];
+            $payload['asn'] = $thongTinMang['asn'];
+            $payload['ip_cong_cong'] = $thongTinMang['ip_cong_cong'];
+            if ($luotDo->khu_vuc_hanh_chinh === null || $luotDo->khu_vuc_hanh_chinh === '') {
+                $payload['khu_vuc_hanh_chinh'] = $thongTinMang['region'] ?? $thongTinMang['city'];
+            }
+            $this->ghiLog->ghiBuoc($luotDo->id, 'DO-WEB', 'nha_mang='.($thongTinMang['nha_mang'] ?? '-').' asn='.($thongTinMang['asn'] ?? '-').' ip_cong_cong='.($thongTinMang['ip_cong_cong'] ?? '-'));
         }
 
         $payload['ket_thuc_luc'] = now();
@@ -132,6 +147,7 @@ class QuyTrinhDoWeb
             'dns' => 'dns_ms='.($phan['dns_ms'] ?? '-').' ung_vien_ms='.($phan['dns_ung_vien_ms'] ?? '-'),
             'toc_do' => 'tai_xuong='.($phan['toc_do_tai_xuong_mbps'] ?? '-').' tai_len='.($phan['toc_do_tai_len_mbps'] ?? '-'),
             'lan' => 'thiet_bi='.(isset($phan['thiet_bi_lan']) && is_array($phan['thiet_bi_lan']) ? count($phan['thiet_bi_lan']) : 0),
+            'traceroute' => 'so_hop='.(isset($phan['traceroute']) && is_array($phan['traceroute']) ? count($phan['traceroute']) : 0),
             default => 'khoa='.implode(',', array_keys($phan)),
         };
     }

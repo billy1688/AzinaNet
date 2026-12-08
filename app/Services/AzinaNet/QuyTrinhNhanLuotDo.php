@@ -4,6 +4,7 @@ namespace App\Services\AzinaNet;
 
 use App\Models\LuotDo;
 use App\Models\ThietBiLAN;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -23,19 +24,57 @@ class QuyTrinhNhanLuotDo
     public function __construct(
         private PhanTichGoiY $phanTichGoiY,
         private GhiLogLuotDo $ghiLog,
+        private QuyTrinhChanDoan $quyTrinhChanDoan,
     ) {}
 
     /**
+     * Chong trung cho app dien thoai luu offline roi gui lai: payload co
+     * ma_luot_do_may (UUID app tu sinh). UUID da ton tai thi tra ve luot cu
+     * kem co trung_lap = true, KHONG tao ban ghi moi va khong chay lai
+     * phan tich / cham diem / chan doan.
+     *
      * @param  array<string, mixed>  $duLieu  Du lieu da qua NhanLuotDoRequest
-     * @return array{luot_do: LuotDo, diem_on_dinh: float|null, so_goi_y: int}
+     * @return array{luot_do: LuotDo, diem_on_dinh: float|null, so_goi_y: int, trung_lap: bool}
      */
     public function nhan(array $duLieu): array
     {
-        $luotDo = LuotDo::create([
-            'ten_khu' => $duLieu['ten_khu'],
-        ]);
+        $maMay = $duLieu['ma_luot_do_may'] ?? null;
+        $maMay = is_string($maMay) && $maMay !== '' ? $maMay : null;
 
-        return $this->hoanTatTuPayload($luotDo, $duLieu);
+        if ($maMay !== null) {
+            $luotCu = LuotDo::where('ma_luot_do_may', $maMay)->first();
+            if ($luotCu !== null) {
+                return [
+                    'luot_do' => $luotCu,
+                    'diem_on_dinh' => $luotCu->diem_on_dinh,
+                    'so_goi_y' => $luotCu->goiYToiUu()->count(),
+                    'trung_lap' => true,
+                ];
+            }
+        }
+
+        try {
+            $luotDo = LuotDo::create([
+                'ten_khu' => $duLieu['ten_khu'],
+                'ma_luot_do_may' => $maMay,
+            ]);
+        } catch (QueryException $e) {
+            // Hai lan gui cung UUID chay gan nhu dong thoi: unique chan lan sau,
+            // tra ve luot da tao cua lan truoc nhu mot lan gui trung.
+            $luotCu = $maMay !== null ? LuotDo::where('ma_luot_do_may', $maMay)->first() : null;
+            if ($luotCu === null) {
+                throw $e;
+            }
+
+            return [
+                'luot_do' => $luotCu,
+                'diem_on_dinh' => $luotCu->diem_on_dinh,
+                'so_goi_y' => $luotCu->goiYToiUu()->count(),
+                'trung_lap' => true,
+            ];
+        }
+
+        return $this->hoanTatTuPayload($luotDo, $duLieu) + ['trung_lap' => false];
     }
 
     /**
@@ -71,6 +110,13 @@ class QuyTrinhNhanLuotDo
                 'ti_le_mat_goi' => $duLieu['ti_le_mat_goi'] ?? $this->tiLeMatGoiTuMau($mauDo),
                 'dns_ms' => $duLieu['dns_ms'] ?? null,
                 'dns_ung_vien_ms' => $duLieu['dns_ung_vien_ms'] ?? null,
+                'khu_vuc_hanh_chinh' => $duLieu['khu_vuc_hanh_chinh'] ?? $luotDo->khu_vuc_hanh_chinh,
+                'nha_mang' => $duLieu['nha_mang'] ?? $luotDo->nha_mang,
+                'asn' => $duLieu['asn'] ?? $luotDo->asn,
+                'ip_cong_cong' => $duLieu['ip_cong_cong'] ?? $luotDo->ip_cong_cong,
+                'dong_y_chia_se' => (bool) ($duLieu['dong_y_chia_se'] ?? $luotDo->dong_y_chia_se ?? false),
+                'traceroute_json' => $duLieu['traceroute'] ?? $luotDo->traceroute_json,
+                'goi_cuoc_mbps' => $duLieu['goi_cuoc_mbps'] ?? $luotDo->goi_cuoc_mbps,
                 'bat_dau_luc' => $duLieu['bat_dau_luc'] ?? $luotDo->bat_dau_luc ?? now(),
                 'ket_thuc_luc' => $duLieu['ket_thuc_luc'] ?? null,
             ]);
@@ -119,6 +165,10 @@ class QuyTrinhNhanLuotDo
             }
 
             $ketQua = $this->phanTichGoiY->chay($luotDo);
+
+            // Chan doan 4 lop chay sau cham diem + goi y, dung payload goc
+            // (thiet_bi_dau_cuoi, traceroute, ping_internet_ms...) lam bang chung.
+            $this->quyTrinhChanDoan->chay($luotDo->fresh() ?? $luotDo, $duLieu);
         } catch (Throwable $e) {
             $this->ghiLog->ghiKetQua($luotDo->id, false, $e->getMessage());
             throw $e;

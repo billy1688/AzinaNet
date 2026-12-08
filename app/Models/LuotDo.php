@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Mot phien do tai mot khu vuc (nguoi do tu nhap ten khu).
@@ -25,6 +26,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $ssid
  * @property string|null $bang_tan
  * @property int|null $kenh
+ * @property string|null $khu_vuc_hanh_chinh
+ * @property string|null $nha_mang
+ * @property string|null $asn
+ * @property string|null $ip_cong_cong
+ * @property bool $dong_y_chia_se
+ * @property list<array{hop: int, dia_chi: string|null, ms: float|null}>|null $traceroute_json
+ * @property int|null $goi_cuoc_mbps
+ * @property string|null $ma_luot_do_may
  */
 class LuotDo extends Model
 {
@@ -49,6 +58,9 @@ class LuotDo extends Model
             'dns_ms' => 'float',
             'dns_ung_vien_ms' => 'float',
             'diem_on_dinh' => 'float',
+            'dong_y_chia_se' => 'boolean',
+            'traceroute_json' => 'array',
+            'goi_cuoc_mbps' => 'integer',
             'bat_dau_luc' => 'datetime',
             'ket_thuc_luc' => 'datetime',
         ];
@@ -84,5 +96,21 @@ class LuotDo extends Model
     public function diemThanhPhan(): HasMany
     {
         return $this->hasMany(DiemThanhPhan::class);
+    }
+
+    /**
+     * @return HasMany<KetLuanChanDoan, $this>
+     */
+    public function ketLuanChanDoan(): HasMany
+    {
+        return $this->hasMany(KetLuanChanDoan::class);
+    }
+
+    /**
+     * @return HasOne<KetLuanChanDoan, $this>
+     */
+    public function ketLuanChinh(): HasOne
+    {
+        return $this->hasOne(KetLuanChanDoan::class)->where('la_ket_luan_chinh', true);
     }
 }
