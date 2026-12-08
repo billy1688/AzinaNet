@@ -40,6 +40,7 @@ class NhanLuotDoRequest extends FormRequest
             'jitter_tb_ms' => ['nullable', 'numeric', 'min:0'],
             'ti_le_mat_goi' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'dns_ms' => ['nullable', 'numeric', 'min:0'],
+            'dns_ung_vien_ms' => ['nullable', 'numeric', 'min:0'],
             'bat_dau_luc' => ['nullable', 'date'],
             'ket_thuc_luc' => ['nullable', 'date'],
             'mau_do' => ['nullable', 'array', 'max:500'],

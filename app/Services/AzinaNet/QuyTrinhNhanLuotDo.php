@@ -8,11 +8,14 @@ use Illuminate\Support\Facades\DB;
 use Throwable;
 
 /**
- * Dong goi tron mot lan nhan du lieu do tu dien thoai:
+ * Dong goi tron mot lan nhan du lieu do:
  * tao LuotDo -> tao MauDo / MangHangXom -> upsert ThietBiLAN -> cham diem + phan tich
  * (qua PhanTichGoiY dieu phoi registry) -> ghi log + dong RESULT.
  *
- * Moi phan cua payload deu doc lap tuy chon: dien thoai gui phan nao xu ly phan do,
+ * Hai duong dung chung mot loi:
+ *  - nhan(): du lieu tu dien thoai qua API (tao LuotDo moi).
+ *  - hoanTatTuPayload(): LuotDo da tao san (luot do tren web) + payload gom tu cac bo do.
+ * Moi phan cua payload deu doc lap tuy chon: gui phan nao xu ly phan do,
  * thieu phan nao thi phan tich tuong ung tu bo qua. Controller khong tu lam cac buoc nay.
  */
 class QuyTrinhNhanLuotDo
@@ -28,6 +31,22 @@ class QuyTrinhNhanLuotDo
      */
     public function nhan(array $duLieu): array
     {
+        $luotDo = LuotDo::create([
+            'ten_khu' => $duLieu['ten_khu'],
+        ]);
+
+        return $this->hoanTatTuPayload($luotDo, $duLieu);
+    }
+
+    /**
+     * Dien payload vao LuotDo da co, tao cac ban ghi con, upsert thiet bi LAN,
+     * chay phan tich + cham diem va dong log RESULT cho luot.
+     *
+     * @param  array<string, mixed>  $duLieu
+     * @return array{luot_do: LuotDo, diem_on_dinh: float|null, so_goi_y: int}
+     */
+    public function hoanTatTuPayload(LuotDo $luotDo, array $duLieu): array
+    {
         /** @var list<array<string, mixed>> $mauDo */
         $mauDo = is_array($duLieu['mau_do'] ?? null) ? $duLieu['mau_do'] : [];
         /** @var list<array<string, mixed>> $mangHangXom */
@@ -35,10 +54,10 @@ class QuyTrinhNhanLuotDo
         /** @var list<array<string, mixed>> $thietBiLan */
         $thietBiLan = is_array($duLieu['thiet_bi_lan'] ?? null) ? $duLieu['thiet_bi_lan'] : [];
 
-        $luotDo = DB::transaction(function () use ($duLieu, $mauDo, $mangHangXom) {
-            $luotDo = LuotDo::create([
-                'ten_khu' => $duLieu['ten_khu'],
-                'ten_thiet_bi' => $duLieu['ten_thiet_bi'] ?? null,
+        DB::transaction(function () use ($luotDo, $duLieu, $mauDo, $mangHangXom): void {
+            $luotDo->fill([
+                'ten_khu' => $duLieu['ten_khu'] ?? $luotDo->ten_khu,
+                'ten_thiet_bi' => $duLieu['ten_thiet_bi'] ?? $luotDo->ten_thiet_bi,
                 'ssid' => $duLieu['ssid'] ?? null,
                 'bssid' => $duLieu['bssid'] ?? null,
                 'bang_tan' => $duLieu['bang_tan'] ?? null,
@@ -51,9 +70,11 @@ class QuyTrinhNhanLuotDo
                 'jitter_tb_ms' => $duLieu['jitter_tb_ms'] ?? $this->jitterTuMau($mauDo),
                 'ti_le_mat_goi' => $duLieu['ti_le_mat_goi'] ?? $this->tiLeMatGoiTuMau($mauDo),
                 'dns_ms' => $duLieu['dns_ms'] ?? null,
-                'bat_dau_luc' => $duLieu['bat_dau_luc'] ?? now(),
+                'dns_ung_vien_ms' => $duLieu['dns_ung_vien_ms'] ?? null,
+                'bat_dau_luc' => $duLieu['bat_dau_luc'] ?? $luotDo->bat_dau_luc ?? now(),
                 'ket_thuc_luc' => $duLieu['ket_thuc_luc'] ?? null,
             ]);
+            $luotDo->save();
 
             foreach ($mauDo as $mau) {
                 $luotDo->mauDo()->create([
@@ -73,8 +94,6 @@ class QuyTrinhNhanLuotDo
                     'cuong_do_song_dbm' => $mang['cuong_do_song_dbm'] ?? null,
                 ]);
             }
-
-            return $luotDo;
         });
 
         $this->ghiLog->ghiBuoc($luotDo->id, 'NHAN', 'ten_khu='.$luotDo->ten_khu

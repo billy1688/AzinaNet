@@ -16,6 +16,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property float|null $ti_le_mat_goi
  * @property float|null $cuong_do_song_dbm
  * @property float|null $dns_ms
+ * @property float|null $dns_ung_vien_ms
+ * @property string $nguon_do
+ * @property string $trang_thai
+ * @property string|null $ten_thiet_bi
  * @property float|null $toc_do_tai_xuong_mbps
  * @property float|null $toc_do_tai_xuong_lai_mbps
  * @property string|null $ssid
@@ -43,6 +47,7 @@ class LuotDo extends Model
             'jitter_tb_ms' => 'float',
             'ti_le_mat_goi' => 'float',
             'dns_ms' => 'float',
+            'dns_ung_vien_ms' => 'float',
             'diem_on_dinh' => 'float',
             'bat_dau_luc' => 'datetime',
             'ket_thuc_luc' => 'datetime',
