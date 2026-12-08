@@ -1,0 +1,23 @@
+// Bootstrap is the only CSS framework. Shared core styles follow its utilities.
+@import "bootstrap/scss/bootstrap";
+body { font-size: .875rem; }
+.core-auth-width { max-width: 28rem; }
+.core-form-width { max-width: 48rem; }
+.core-logo { width: 2.25rem; height: 2.25rem; fill: currentColor; }
+.core-logo-lg { width: 4rem; height: 4rem; }
+.core-icon { width: 1rem; height: 1rem; }
+.core-brand { max-width: min(55vw, 20rem); }
+.core-scroll-list { max-height: 20rem; overflow-y: auto; }
+.core-grid-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.core-actions { white-space: nowrap; }
+.core-actions > * + * { margin-inline-start: .5rem; }
+.core-page-header h2 { margin: 0; }
+.core-page-header > div { flex-wrap: wrap; gap: .75rem; }
+.core-page-header { z-index: 1020; }
+body > .navbar { position: relative; z-index: 1030; }
+[x-cloak] { display: none !important; }
+@include media-breakpoint-up(md) {
+    .core-grid-md-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .core-grid-md-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.btn-az-orange { @include button-variant(#fd7e14, #fd7e14, #212529); }
