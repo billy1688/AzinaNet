@@ -43,6 +43,8 @@ Các chuỗi hiển thị sống ở `lang/vi/azinanet.php` (bản Anh tương �
 | Quận/thành phố nơi đo | Khu vực hành chính |
 | Nhà cung cấp đường truyền Internet | Nhà mạng |
 | Tốc độ thiết bị thương lượng với bộ phát | Tốc độ liên kết |
+| Khối/nút tải app Android trên web | Tải app Android về điện thoại |
+| Máy chủ chưa có file app để tải | Chưa có bản app |
 
 Tiêu chí chấm điểm (tên chuẩn): Ping trung bình · Dao động ping · Jitter · Mất gói · Sóng Wi-Fi · Rớt tốc độ trong phiên · DNS.
 

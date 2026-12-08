@@ -22,3 +22,6 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+
+# File APK cua app Android (cap nhat bang ./cap-nhat-apk.sh)
+/storage/app/azinanet/

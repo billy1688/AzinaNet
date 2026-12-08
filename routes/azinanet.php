@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AzinaNet\DoWebController;
 use App\Http\Controllers\AzinaNet\LuotDoController;
+use App\Http\Controllers\AzinaNet\TaiAppController;
 use App\Http\Controllers\AzinaNet\ThietBiController;
 use App\Http\Controllers\AzinaNet\TongQuanController;
 use Illuminate\Support\Facades\Route;
@@ -13,4 +14,5 @@ Route::middleware(['auth', 'verified'])->prefix('azinanet')->name('azinanet.')->
     Route::get('/luot-do', [LuotDoController::class, 'index'])->name('luot-do.index');
     Route::get('/luot-do/{luotDo}', [LuotDoController::class, 'show'])->name('luot-do.show');
     Route::get('/thiet-bi', [ThietBiController::class, 'index'])->name('thiet-bi.index');
+    Route::get('/tai-app', [TaiAppController::class, 'tai'])->name('tai-app');
 });

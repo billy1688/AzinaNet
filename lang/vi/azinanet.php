@@ -39,6 +39,15 @@ return [
         'goi_y_khu_vuc' => 'Ví dụ: Quận 5, TP. Hồ Chí Minh',
         'dang_do' => 'Đang đo — trang sẽ tự tải lại sau 5 giây.',
     ],
+    'tai_app' => [
+        'tieu_de' => 'Tải app Android về điện thoại',
+        'mo_ta' => 'Mở trang này trên điện thoại rồi bấm nút bên dưới để tải và cài app AzinaNet, mang đi đo tại từng khu vực trong nhà.',
+        'nut' => 'Tải app (APK)',
+        'thong_tin_ban' => 'Dung lượng :dung_luong MB · Bản cập nhật lúc :thoi_gian',
+        'chua_co' => 'Chưa có bản app trên máy chủ.',
+        'chua_co_huong_dan' => 'Chưa có bản app trên máy chủ — chạy ./cap-nhat-apk.sh trên máy chủ rồi tải lại trang này.',
+        'quay_lai' => 'Quay lại Tổng quan',
+    ],
     'trang_thai' => [
         'dang_do' => 'Đang đo',
         'hoan_thanh' => 'Hoàn thành',

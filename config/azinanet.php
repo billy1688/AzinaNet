@@ -29,6 +29,9 @@ return [
     // Khoa API cho app dien thoai gui du lieu do (header X-Api-Key).
     'api_key' => env('AZINANET_API_KEY'),
 
+    // Duong dan file APK cho tai tren web (cap nhat bang ./cap-nhat-apk.sh, khong commit file APK).
+    'duong_dan_apk' => env('AZINANET_APK_PATH', storage_path('app/azinanet/AzinaNet.apk')),
+
     /*
      * Registry phan tich: moi phan la 1 class cai interface PhanTichPhan.
      * Them/bot mot khia canh phan tich = them/bot 1 dong o day + class moi,

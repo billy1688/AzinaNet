@@ -39,6 +39,15 @@ return [
         'goi_y_khu_vuc' => 'E.g. District 5, Ho Chi Minh City',
         'dang_do' => 'Measuring — this page reloads in 5 seconds.',
     ],
+    'tai_app' => [
+        'tieu_de' => 'Download the Android app to your phone',
+        'mo_ta' => 'Open this page on your phone and press the button below to download and install the AzinaNet app, then carry it around to measure each area of your home.',
+        'nut' => 'Download app (APK)',
+        'thong_tin_ban' => 'Size :dung_luong MB · Build updated at :thoi_gian',
+        'chua_co' => 'No app build on the server yet.',
+        'chua_co_huong_dan' => 'No app build on the server yet — run ./cap-nhat-apk.sh on the server, then reload this page.',
+        'quay_lai' => 'Back to Overview',
+    ],
     'trang_thai' => [
         'dang_do' => 'Measuring',
         'hoan_thanh' => 'Completed',

@@ -7,6 +7,18 @@
         <div class="container-fluid mx-auto px-md-3 px-lg-4">
             <div class="bg-white overflow-hidden shadow-sm rounded-3 mb-4">
                 <div class="p-3 text-body">
+                    <h3 class="h6 fw-medium mb-2">{{ __('azinanet.tai_app.tieu_de') }}</h3>
+                    <p class="mb-3">{{ __('azinanet.tai_app.mo_ta') }}</p>
+                    @if($banApp['co_ban'])
+                        <a class="btn btn-success" href="{{ route('azinanet.tai-app') }}">{{ __('azinanet.tai_app.nut') }}</a>
+                        <span class="ms-2 text-secondary">{{ __('azinanet.tai_app.thong_tin_ban', ['dung_luong' => $banApp['dung_luong_mb'], 'thoi_gian' => $banApp['cap_nhat_luc']]) }}</span>
+                    @else
+                        <p class="mb-0 text-secondary">{{ __('azinanet.tai_app.chua_co') }}</p>
+                    @endif
+                </div>
+            </div>
+            <div class="bg-white overflow-hidden shadow-sm rounded-3 mb-4">
+                <div class="p-3 text-body">
                     <h3 class="h6 fw-medium mb-3">{{ __('azinanet.do_web.tieu_de') }}</h3>
                     <form method="POST" action="{{ route('azinanet.do-web.store') }}" class="row g-2 align-items-end">
                         @csrf
