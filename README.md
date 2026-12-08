@@ -84,3 +84,7 @@ App đo và tối ưu mạng nhà: app Android (GĐ2) là đầu đo di động 
 - API cho điện thoại: `GET /api/v1/ping-health` (không cần khoá), `POST /api/v1/luot-do` (header `X-Api-Key`, khoá ở biến `AZINANET_API_KEY` trong `.env`).
 - Giao diện chỉ làm giao diện: không seed dữ liệu nghiệp vụ mẫu; tên khu do người đo tự nhập.
 - Đo ngay trên web: máy chủ Mint tự đo tại vị trí của nó — form "Đo ngay trên máy chủ" ở trang Tổng quan (tên khu + thời lượng 30/60 giây). Lượt chạy nền bằng lệnh `php artisan azinanet:do-web {luotDoId} {thoiLuong}`, trạng thái Đang đo → Hoàn thành/Lỗi hiện ở trang chi tiết lượt. Bộ đo theo registry `azinanet.bo_do` (interface `CongDoLuong`, mỗi class đo một phần: ping, Wi-Fi, DNS, tốc độ qua Cloudflare, quét LAN), lỗi một phần thì bỏ qua phần đó. Gateway/card mạng lấy từ `azinanet.do_web` (env `AZINANET_GATEWAY`, `AZINANET_INTERFACE`).
+
+### App Android (GĐ2) — đầu đo di động
+
+App Kotlin native ở thư mục `mobile/` (package `com.azinanet.app`): cầm điện thoại đi từng khu vực/nhà để đo — đo xong lưu trên máy trước (offline-first), tự đồng bộ về máy chủ này khi tới được (WorkManager + kiểm tra `ping-health` trước mỗi đợt gửi). Thứ tự đo trong → ngoài: thiết bị đầu cuối → modem/Wi-Fi nhà → đường truyền nhà mạng → DNS; chẩn đoán tại máy theo 4 lớp nguyên nhân, có ô chọn gói cước để đối chiếu kết luận nhà mạng. Chi tiết kiến trúc, cách build APK, cách cài và cấu hình máy chủ/khoá API: xem `mobile/README.md`.
