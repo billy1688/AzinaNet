@@ -4,6 +4,7 @@
         <a class="az-nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><span class="az-nav-icon">▦</span><span class="az-nav-label">{{ __('core.nav.dashboard') }}</span></a>
         <a class="az-nav-item {{ request()->routeIs('azinanet.tong-quan') ? 'active' : '' }}" href="{{ route('azinanet.tong-quan') }}"><span class="az-nav-icon">◎</span><span class="az-nav-label">{{ __('azinanet.nav.tong_quan') }}</span></a>
         <a class="az-nav-item {{ request()->routeIs('azinanet.luot-do.*') ? 'active' : '' }}" href="{{ route('azinanet.luot-do.index') }}"><span class="az-nav-icon">≣</span><span class="az-nav-label">{{ __('azinanet.nav.luot_do') }}</span></a>
+        <a class="az-nav-item {{ request()->routeIs('azinanet.nha.*') ? 'active' : '' }}" href="{{ route('azinanet.nha.index') }}"><span class="az-nav-icon">⌂</span><span class="az-nav-label">{{ __('azinanet.nav.nha') }}</span></a>
         <a class="az-nav-item {{ request()->routeIs('azinanet.thiet-bi.*') ? 'active' : '' }}" href="{{ route('azinanet.thiet-bi.index') }}"><span class="az-nav-icon">▣</span><span class="az-nav-label">{{ __('azinanet.nav.thiet_bi') }}</span></a>
         @canany(['user.view', 'role.view', 'permission.view'])
         <div class="az-nav-group">

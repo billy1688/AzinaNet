@@ -4,6 +4,8 @@ import android.content.Context
 import com.azinanet.app.chandoan.QuyTrinhChanDoan
 import com.azinanet.app.data.KhoLuotDo
 import com.azinanet.app.data.LuotDoEntity
+import com.azinanet.app.data.NhaEntity
+import com.azinanet.app.data.taoPayloadNha
 import com.azinanet.app.doLuong.BoiCanhDo
 import com.azinanet.app.doLuong.DanhSachBoDo
 import com.azinanet.app.dongbo.DongBoMayChu
@@ -28,15 +30,18 @@ class QuyTrinhDo(
     private val appContext = context.applicationContext
 
     suspend fun chay(
-        tenNha: String,
+        nha: NhaEntity,
         tenKhu: String,
-        khuVucHanhChinh: String,
         chiaSeAnDanh: Boolean,
-        goiCuocMbps: Int? = null,
         serverUrl: String,
         apiKey: String,
         onTienDo: (String, String) -> Unit,
     ): LuotDoEntity {
+        // Ho so nha la nguon chuan: ten nha, nha mang, goi cuoc, khu vuc
+        // deu lay tu ho so — nguoi do chi chon nha + nhap khu vuc trong nha.
+        val tenNha = nha.tenNha
+        val goiCuocMbps = nha.goiCuocMbps
+        val khuVucHanhChinh = nha.khuVucHanhChinh()
         val fileLog = ghiLog.batDau()
         ghiLog.ghi("PHIEN", "Nhà: $tenNha · Khu: $tenKhu" + if (khuVucHanhChinh.isNotBlank()) " · Khu vực: $khuVucHanhChinh" else "")
         val batDau = System.currentTimeMillis()
@@ -73,6 +78,10 @@ class QuyTrinhDo(
         // Truong dinh danh cua luot + UUID phia may de may chu chong gui trung
         val maLuotDoMay = java.util.UUID.randomUUID().toString()
         payload.put("ma_luot_do_may", maLuotDoMay)
+        // Object nha day du de may chu updateOrCreate ho so + gan nha_id;
+        // cap luot van giu nha_mang/goi_cuoc lay tu ho so (tuong thich 2 duong)
+        payload.put("nha", taoPayloadNha(nha))
+        nha.nhaMang?.takeIf { it.isNotBlank() }?.let { payload.put("nha_mang", it) }
         payload.put("ten_khu", "$tenNha - $tenKhu")
         payload.put("ten_nha", tenNha)
         payload.put("ten_khu_vuc", tenKhu)
@@ -128,6 +137,7 @@ class QuyTrinhDo(
             thoiGian = batDau,
             tenNha = tenNha,
             tenKhu = tenKhu,
+            nhaId = nha.id,
             khuVucHanhChinh = khuVucHanhChinh.ifBlank { null },
             payloadJson = payload.toString(),
             ketLuanLop = ketLuan.lop,

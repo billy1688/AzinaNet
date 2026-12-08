@@ -5,6 +5,7 @@ return [
         'tong_quan' => 'Tổng quan mạng',
         'luot_do' => 'Lịch sử lượt đo',
         'thiet_bi' => 'Thiết bị LAN',
+        'nha' => 'Nhà',
     ],
     'tong_quan' => [
         'tieu_de' => 'Tổng quan mạng nhà',
@@ -47,6 +48,13 @@ return [
         'chua_co' => 'Chưa có bản app trên máy chủ.',
         'chua_co_huong_dan' => 'Chưa có bản app trên máy chủ — chạy ./cap-nhat-apk.sh trên máy chủ rồi tải lại trang này.',
         'quay_lai' => 'Quay lại Tổng quan',
+    ],
+    'nha' => [
+        'tieu_de' => 'Danh sách nhà',
+        'chi_tiet' => 'Nhà :ten',
+        'trong' => 'Chưa có nhà nào. Nhà xuất hiện khi app điện thoại gửi lượt đo kèm hồ sơ nhà.',
+        'luot_do_cua_nha' => 'Lượt đo của nhà',
+        'chua_co_luot' => 'Nhà này chưa có lượt đo nào.',
     ],
     'trang_thai' => [
         'dang_do' => 'Đang đo',
@@ -103,6 +111,9 @@ return [
         'khu_vuc_hanh_chinh' => 'Khu vực hành chính',
         'nha_mang' => 'Nhà mạng',
         'toc_do_link' => 'Tốc độ liên kết (Mbps)',
+        'nha' => 'Nhà',
+        'dia_chi' => 'Địa chỉ',
+        'goi_cuoc' => 'Gói cước (Mbps)',
     ],
     'muc_do' => [
         'thong_tin' => 'Thông tin',

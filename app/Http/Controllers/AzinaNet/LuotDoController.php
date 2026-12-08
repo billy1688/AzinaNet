@@ -23,6 +23,7 @@ class LuotDoController extends Controller
     public function show(LuotDo $luotDo, GhiLogLuotDo $ghiLog): View
     {
         $luotDo->load([
+            'nha',
             'mauDo' => fn ($query) => $query->orderBy('thoi_diem'),
             'mangHangXom',
             'goiYToiUu',

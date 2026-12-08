@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
@@ -34,6 +35,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property list<array{hop: int, dia_chi: string|null, ms: float|null}>|null $traceroute_json
  * @property int|null $goi_cuoc_mbps
  * @property string|null $ma_luot_do_may
+ * @property int|null $nha_id
+ * @property Nha|null $nha
  */
 class LuotDo extends Model
 {
@@ -64,6 +67,16 @@ class LuotDo extends Model
             'bat_dau_luc' => 'datetime',
             'ket_thuc_luc' => 'datetime',
         ];
+    }
+
+    /**
+     * Ho so nha/modem cua luot (neu app gui kem ho so nha).
+     *
+     * @return BelongsTo<Nha, $this>
+     */
+    public function nha(): BelongsTo
+    {
+        return $this->belongsTo(Nha::class);
     }
 
     /**

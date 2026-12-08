@@ -30,6 +30,8 @@ data class LuotDoEntity(
     val diemOnDinh: Double? = null,
     val trangThaiDongBo: String = TRANG_THAI_CHUA_GUI,
     val logFile: String? = null,
+    /** Ho so nha (bang nha) ma luot nay thuoc ve; null voi luot tu truoc ban 2. */
+    val nhaId: Long? = null,
 ) {
     companion object {
         const val TRANG_THAI_CHUA_GUI = "chua_gui"
@@ -48,6 +50,9 @@ interface LuotDoDao {
     @Query("SELECT * FROM luot_do WHERE trangThaiDongBo = 'chua_gui' ORDER BY thoiGian ASC")
     suspend fun chuaGui(): List<LuotDoEntity>
 
+    @Query("SELECT COUNT(*) FROM luot_do WHERE nhaId = :nhaId")
+    suspend fun demTheoNha(nhaId: Long): Int
+
     @Insert
     suspend fun them(entity: LuotDoEntity): Long
 
@@ -55,9 +60,10 @@ interface LuotDoDao {
     suspend fun capNhat(entity: LuotDoEntity)
 }
 
-@Database(entities = [LuotDoEntity::class], version = 1, exportSchema = false)
+@Database(entities = [LuotDoEntity::class, NhaEntity::class], version = 2, exportSchema = false)
 abstract class AzinaNetDb : RoomDatabase() {
     abstract fun luotDoDao(): LuotDoDao
+    abstract fun nhaDao(): NhaDao
 }
 
 /** Kho luu luot do — lop duy nhat UI/QuyTrinh dung de cham DB. */
@@ -67,4 +73,6 @@ class KhoLuotDo(private val dao: LuotDoDao) {
     suspend fun theoId(id: Long): LuotDoEntity? = dao.theoId(id)
     suspend fun danhDauDaGui(entity: LuotDoEntity) =
         dao.capNhat(entity.copy(trangThaiDongBo = LuotDoEntity.TRANG_THAI_DA_GUI))
+
+    suspend fun demTheoNha(nhaId: Long): Int = dao.demTheoNha(nhaId)
 }

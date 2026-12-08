@@ -3,6 +3,7 @@
 namespace App\Services\AzinaNet;
 
 use App\Models\LuotDo;
+use App\Models\Nha;
 use App\Models\ThietBiLAN;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -53,10 +54,13 @@ class QuyTrinhNhanLuotDo
             }
         }
 
+        $nha = $this->dongBoHoSoNha($duLieu['nha'] ?? null);
+
         try {
             $luotDo = LuotDo::create([
                 'ten_khu' => $duLieu['ten_khu'],
                 'ma_luot_do_may' => $maMay,
+                'nha_id' => $nha?->id,
             ]);
         } catch (QueryException $e) {
             // Hai lan gui cung UUID chay gan nhu dong thoi: unique chan lan sau,
@@ -93,7 +97,9 @@ class QuyTrinhNhanLuotDo
         /** @var list<array<string, mixed>> $thietBiLan */
         $thietBiLan = is_array($duLieu['thiet_bi_lan'] ?? null) ? $duLieu['thiet_bi_lan'] : [];
 
-        DB::transaction(function () use ($luotDo, $duLieu, $mauDo, $mangHangXom): void {
+        $nhaHoSo = $luotDo->nha;
+
+        DB::transaction(function () use ($luotDo, $duLieu, $mauDo, $mangHangXom, $nhaHoSo): void {
             $luotDo->fill([
                 'ten_khu' => $duLieu['ten_khu'] ?? $luotDo->ten_khu,
                 'ten_thiet_bi' => $duLieu['ten_thiet_bi'] ?? $luotDo->ten_thiet_bi,
@@ -110,13 +116,13 @@ class QuyTrinhNhanLuotDo
                 'ti_le_mat_goi' => $duLieu['ti_le_mat_goi'] ?? $this->tiLeMatGoiTuMau($mauDo),
                 'dns_ms' => $duLieu['dns_ms'] ?? null,
                 'dns_ung_vien_ms' => $duLieu['dns_ung_vien_ms'] ?? null,
-                'khu_vuc_hanh_chinh' => $duLieu['khu_vuc_hanh_chinh'] ?? $luotDo->khu_vuc_hanh_chinh,
-                'nha_mang' => $duLieu['nha_mang'] ?? $luotDo->nha_mang,
+                'khu_vuc_hanh_chinh' => $duLieu['khu_vuc_hanh_chinh'] ?? $luotDo->khu_vuc_hanh_chinh ?? $nhaHoSo?->khuVucHanhChinh(),
+                'nha_mang' => $duLieu['nha_mang'] ?? $luotDo->nha_mang ?? $nhaHoSo?->nha_mang,
                 'asn' => $duLieu['asn'] ?? $luotDo->asn,
                 'ip_cong_cong' => $duLieu['ip_cong_cong'] ?? $luotDo->ip_cong_cong,
                 'dong_y_chia_se' => (bool) ($duLieu['dong_y_chia_se'] ?? $luotDo->dong_y_chia_se ?? false),
                 'traceroute_json' => $duLieu['traceroute'] ?? $luotDo->traceroute_json,
-                'goi_cuoc_mbps' => $duLieu['goi_cuoc_mbps'] ?? $luotDo->goi_cuoc_mbps,
+                'goi_cuoc_mbps' => $duLieu['goi_cuoc_mbps'] ?? $luotDo->goi_cuoc_mbps ?? $nhaHoSo?->goi_cuoc_mbps,
                 'bat_dau_luc' => $duLieu['bat_dau_luc'] ?? $luotDo->bat_dau_luc ?? now(),
                 'ket_thuc_luc' => $duLieu['ket_thuc_luc'] ?? null,
             ]);
@@ -177,6 +183,38 @@ class QuyTrinhNhanLuotDo
         $this->ghiLog->ghiKetQua($luotDo->id, true, 'diem_on_dinh='.($ketQua['diem_on_dinh'] ?? 'null').' goi_y='.$ketQua['so_goi_y']);
 
         return ['luot_do' => $luotDo->fresh() ?? $luotDo, 'diem_on_dinh' => $ketQua['diem_on_dinh'], 'so_goi_y' => $ketQua['so_goi_y']];
+    }
+
+    /**
+     * Ho so nha la nguon chuan: payload co object nha kem ma_nha_may thi
+     * updateOrCreate theo ma_nha_may — app sua ho so thi lan gui sau cap nhat
+     * lai ho so, khong tao nha trung. Khong co object nha thi tra null
+     * (hanh vi cu giu nguyen).
+     *
+     * @param  mixed  $duLieuNha  Object nha trong payload (da qua NhanLuotDoRequest)
+     */
+    private function dongBoHoSoNha(mixed $duLieuNha): ?Nha
+    {
+        if (! is_array($duLieuNha)) {
+            return null;
+        }
+        $maNhaMay = $duLieuNha['ma_nha_may'] ?? null;
+        if (! is_string($maNhaMay) || $maNhaMay === '') {
+            return null;
+        }
+
+        return Nha::updateOrCreate(
+            ['ma_nha_may' => $maNhaMay],
+            [
+                'ten_nha' => $duLieuNha['ten_nha'] ?? '',
+                'duong' => $duLieuNha['duong'] ?? null,
+                'phuong' => $duLieuNha['phuong'] ?? null,
+                'quan' => $duLieuNha['quan'] ?? '',
+                'thanh_pho' => $duLieuNha['thanh_pho'] ?? '',
+                'nha_mang' => $duLieuNha['nha_mang'] ?? null,
+                'goi_cuoc_mbps' => $duLieuNha['goi_cuoc_mbps'] ?? null,
+            ],
+        );
     }
 
     /**

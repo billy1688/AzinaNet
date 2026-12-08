@@ -66,7 +66,8 @@
                                 <tr><th>{{ __('azinanet.cot.dns_ung_vien') }}</th><td>{{ $luotDo->dns_ung_vien_ms ?? '—' }}</td>
                                     <th>{{ __('azinanet.cot.khu_vuc_hanh_chinh') }}</th><td>{{ $luotDo->khu_vuc_hanh_chinh ?? '—' }}</td></tr>
                                 <tr><th>{{ __('azinanet.cot.nha_mang') }}</th><td>{{ $luotDo->nha_mang ?? '—' }}{{ $luotDo->asn ? ' ('.$luotDo->asn.')' : '' }}</td>
-                                    <th></th><td></td></tr>
+                                    <th>{{ __('azinanet.cot.goi_cuoc') }}</th><td>{{ $luotDo->goi_cuoc_mbps ?? '—' }}</td></tr>
+                                <tr><th>{{ __('azinanet.cot.nha') }}</th><td colspan="3">@if($luotDo->nha)<a href="{{ route('azinanet.nha.show', $luotDo->nha) }}">{{ $luotDo->nha->ten_nha }}</a> — {{ $luotDo->nha->diaChiGop() }}@else — @endif</td></tr>
                             </tbody>
                         </table>
                     </div>

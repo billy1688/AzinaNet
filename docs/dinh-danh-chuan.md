@@ -45,6 +45,9 @@ Các chuỗi hiển thị sống ở `lang/vi/azinanet.php` (bản Anh tương �
 | Tốc độ thiết bị thương lượng với bộ phát | Tốc độ liên kết |
 | Khối/nút tải app Android trên web | Tải app Android về điện thoại |
 | Máy chủ chưa có file app để tải | Chưa có bản app |
+| Một hồ sơ nhà gắn với 1 modem | Nhà |
+| Địa chỉ của nhà (đường · phường · quận · thành phố) | Địa chỉ |
+| Tốc độ gói cước nhà đăng ký với nhà mạng | Gói cước |
 
 Tiêu chí chấm điểm (tên chuẩn): Ping trung bình · Dao động ping · Jitter · Mất gói · Sóng Wi-Fi · Rớt tốc độ trong phiên · DNS.
 
@@ -52,6 +55,7 @@ Tiêu chí chấm điểm (tên chuẩn): Ping trung bình · Dao động ping �
 
 - **Luồng đo/phân tích/chấm điểm là danh sách đăng ký (registry) các class độc lập theo interface chung** — mỗi class phụ trách đo/phân tích/chấm đúng 1 phần, luồng có thể thêm bớt class, không code chết danh sách bước trong class quy trình/điều phối. Phía máy chủ: `PhanTichPhan` + registry `azinanet.phan_tich`, `ChamDiemPhan` + registry `azinanet.cham_diem` trong `config/azinanet.php`. GĐ2 app điện thoại theo cùng nguyên tắc với interface `CongDoLuong` + registry tương ứng. Đo trên web ở máy chủ đã cài interface này: các bộ đo ở `app/Services/AzinaNet/DoLuong/` (`BoDoPing` · `BoDoWifi` · `BoDoDNS` · `BoDoTocDo` · `BoQuetThietBiLAN`), registry `azinanet.bo_do`, lệnh hệ thống chỉ qua class dùng chung `ChayLenhHeThong`.
 - **Chẩn đoán cũng theo registry**: bộ máy chẩn đoán 4 lớp (thiết bị đầu cuối · Wi-Fi trong nhà · nhà mạng · DNS/dịch vụ) gồm các class cài interface `ChanDoanPhan`, registry `azinanet.chan_doan` trong `config/azinanet.php`, class điều phối `QuyTrinhChanDoan` chọn kết luận có độ tin cậy cao nhất làm kết luận chính; câu chữ kết luận/hành động nằm ở khóa `chan_doan` trong file lang. Bộ đo đường truyền `BoDoTraceroute` (tracepath) và endpoint đo tốc độ LAN tự host (`/api/v1/speedtest/*`) phục vụ chẩn đoán vòng trong nhà ở GĐ2.
+- **Hồ sơ nhà/modem là nguồn chuẩn của nhà mạng + gói cước + địa chỉ**: mỗi modem có 1 hồ sơ nhà (`Nha`, khóa phía app là `ma_nha_may`), lượt đo gắn `nha_id` và chỉ tham chiếu — trường nhà mạng/gói cước/khu vực hành chính của lượt lấy từ hồ sơ nhà khi payload lượt không có. Tổng hợp đường truyền theo khu vực dùng phường/quận của hồ sơ nhà làm khóa.
 - **Log cũng theo module**: một class dùng chung duy nhất chạm file log (`GhiLogLuotDo`), chuẩn ở `docs/chuan-log.md`.
 - **Chấm điểm minh bạch**: công thức và trọng số ở `docs/cham-diem.md`, chi tiết từng tiêu chí hiện trên trang chi tiết lượt đo.
 - Giao diện chỉ làm giao diện — không seed dữ liệu nghiệp vụ mẫu; tên khu do người đo tự nhập khi đo.

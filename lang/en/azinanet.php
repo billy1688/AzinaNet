@@ -5,6 +5,7 @@ return [
         'tong_quan' => 'Network overview',
         'luot_do' => 'Measurement history',
         'thiet_bi' => 'LAN devices',
+        'nha' => 'Homes',
     ],
     'tong_quan' => [
         'tieu_de' => 'Home network overview',
@@ -47,6 +48,13 @@ return [
         'chua_co' => 'No app build on the server yet.',
         'chua_co_huong_dan' => 'No app build on the server yet — run ./cap-nhat-apk.sh on the server, then reload this page.',
         'quay_lai' => 'Back to Overview',
+    ],
+    'nha' => [
+        'tieu_de' => 'Homes',
+        'chi_tiet' => 'Home :ten',
+        'trong' => 'No homes yet. A home appears when the phone app sends a run with a home profile.',
+        'luot_do_cua_nha' => 'Measurement runs of this home',
+        'chua_co_luot' => 'This home has no measurement runs yet.',
     ],
     'trang_thai' => [
         'dang_do' => 'Measuring',
@@ -103,6 +111,9 @@ return [
         'khu_vuc_hanh_chinh' => 'Administrative area',
         'nha_mang' => 'ISP',
         'toc_do_link' => 'Link speed (Mbps)',
+        'nha' => 'Home',
+        'dia_chi' => 'Address',
+        'goi_cuoc' => 'Plan (Mbps)',
     ],
     'muc_do' => [
         'thong_tin' => 'Info',

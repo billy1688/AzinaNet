@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.azinanet.app.data.LuotDoEntity
+import com.azinanet.app.data.NhaEntity
 import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -87,6 +88,11 @@ private val LUA_CHON_GOI_CUOC: List<Pair<Int?, String>> = listOf(
     1000 to "1 Gbps",
 )
 
+private val LUA_CHON_NHA_MANG = listOf("VNPT", "Viettel", "FPT", "CMC", "SCTV", "Khác")
+
+private fun nhanGoiCuoc(goiCuocMbps: Int?): String =
+    LUA_CHON_GOI_CUOC.firstOrNull { it.first == goiCuocMbps }?.second ?: "Không rõ"
+
 private fun nhanTrangThai(tt: String): String = when (tt) {
     "dang_chay" -> "đang đo…"
     "xong" -> "xong ✓"
@@ -107,6 +113,12 @@ fun AzinaNetApp(vm: TrangThaiApp = viewModel()) {
                     onClick = { vm.chuyenMan(Man.DO) },
                     icon = { Text("📶") },
                     label = { Text("Đo") },
+                )
+                NavigationBarItem(
+                    selected = vm.manHienTai == Man.NHA,
+                    onClick = { vm.chuyenMan(Man.NHA) },
+                    icon = { Text("🏠") },
+                    label = { Text("Nhà") },
                 )
                 NavigationBarItem(
                     selected = vm.manHienTai == Man.KET_QUA,
@@ -132,6 +144,7 @@ fun AzinaNetApp(vm: TrangThaiApp = viewModel()) {
         Column(Modifier.fillMaxSize().padding(padding)) {
             when (vm.manHienTai) {
                 Man.DO -> ManHinhDo(vm)
+                Man.NHA -> ManHinhNha(vm)
                 Man.KET_QUA -> vm.luotDangXem?.let { ManHinhKetQua(vm, it) }
                     ?: Text("Chưa có lượt đo nào. Hãy bấm Đo trước.", Modifier.padding(16.dp))
                 Man.LICH_SU -> ManHinhLichSu(vm)
@@ -145,20 +158,12 @@ fun AzinaNetApp(vm: TrangThaiApp = viewModel()) {
 @Composable
 private fun ManHinhDo(vm: TrangThaiApp) {
     val context = LocalContext.current
-    val caiDat by vm.caiDat.collectAsState()
-    var tenNha by remember { mutableStateOf("") }
+    val danhSachNha by vm.danhSachNha.collectAsState()
+    var nhaChonId by remember { mutableStateOf<Long?>(null) }
+    var moMenuNha by remember { mutableStateOf(false) }
     var tenKhu by remember { mutableStateOf("") }
-    var khuVuc by remember { mutableStateOf("") }
     var chiaSe by remember { mutableStateOf(false) }
-    var goiCuoc by remember { mutableStateOf<Int?>(null) }
-    var moMenuGoiCuoc by remember { mutableStateOf(false) }
-    LaunchedEffect(caiDat.tenNhaNho) {
-        if (tenNha.isEmpty() && caiDat.tenNhaNho.isNotEmpty()) tenNha = caiDat.tenNhaNho
-    }
-    // Goi cuoc nho theo tung Nha: doi ten nha la tai lai lua chon da nho
-    LaunchedEffect(tenNha) {
-        if (tenNha.isNotBlank()) vm.layGoiCuoc(tenNha) { goiCuoc = it }
-    }
+    val nhaChon = danhSachNha.firstOrNull { it.id == nhaChonId } ?: danhSachNha.firstOrNull()
 
     fun coQuyen(): Boolean =
         ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
@@ -183,13 +188,57 @@ private fun ManHinhDo(vm: TrangThaiApp) {
                 "app sẽ cho biết chậm là do thiết bị, do Wi-Fi trong nhà hay do nhà mạng.",
             style = MaterialTheme.typography.bodyMedium,
         )
-        OutlinedTextField(
-            value = tenNha,
-            onValueChange = { tenNha = it },
-            label = { Text("Nhà (ví dụ: Nhà tôi, Nhà bạn An)") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-        )
+        if (danhSachNha.isEmpty()) {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "Chưa có hồ sơ nhà nào. Mỗi modem/nhà cần 1 hồ sơ (địa chỉ, nhà mạng, gói cước) " +
+                            "để lượt đo biết đường truyền thuộc khu vực nào.",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Button(onClick = { vm.chuyenMan(Man.NHA) }) { Text("Thêm nhà đầu tiên") }
+                }
+            }
+        } else {
+            ExposedDropdownMenuBox(
+                expanded = moMenuNha,
+                onExpandedChange = { moMenuNha = it },
+            ) {
+                OutlinedTextField(
+                    value = nhaChon?.tenNha ?: "",
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Nhà / modem đang đo") },
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = moMenuNha) },
+                    modifier = Modifier.fillMaxWidth().menuAnchor(),
+                    singleLine = true,
+                )
+                ExposedDropdownMenu(
+                    expanded = moMenuNha,
+                    onDismissRequest = { moMenuNha = false },
+                ) {
+                    for (nha in danhSachNha) {
+                        DropdownMenuItem(
+                            text = { Text(nha.tenNha) },
+                            onClick = {
+                                nhaChonId = nha.id
+                                moMenuNha = false
+                            },
+                        )
+                    }
+                }
+            }
+            nhaChon?.let { nha ->
+                Text(
+                    listOf(
+                        nha.diaChiGop(),
+                        nha.nhaMang?.takeIf { it.isNotBlank() },
+                        "Gói " + nhanGoiCuoc(nha.goiCuocMbps),
+                    ).filterNotNull().joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
         OutlinedTextField(
             value = tenKhu,
             onValueChange = { tenKhu = it },
@@ -197,41 +246,6 @@ private fun ManHinhDo(vm: TrangThaiApp) {
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
         )
-        OutlinedTextField(
-            value = khuVuc,
-            onValueChange = { khuVuc = it },
-            label = { Text("Quận/Thành phố (không bắt buộc)") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-        )
-        ExposedDropdownMenuBox(
-            expanded = moMenuGoiCuoc,
-            onExpandedChange = { moMenuGoiCuoc = it },
-        ) {
-            OutlinedTextField(
-                value = LUA_CHON_GOI_CUOC.firstOrNull { it.first == goiCuoc }?.second ?: "Không rõ",
-                onValueChange = {},
-                readOnly = true,
-                label = { Text("Tốc độ gói cước đang dùng") },
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = moMenuGoiCuoc) },
-                modifier = Modifier.fillMaxWidth().menuAnchor(),
-                singleLine = true,
-            )
-            ExposedDropdownMenu(
-                expanded = moMenuGoiCuoc,
-                onDismissRequest = { moMenuGoiCuoc = false },
-            ) {
-                for ((giaTri, nhan) in LUA_CHON_GOI_CUOC) {
-                    DropdownMenuItem(
-                        text = { Text(nhan) },
-                        onClick = {
-                            goiCuoc = giaTri
-                            moMenuGoiCuoc = false
-                        },
-                    )
-                }
-            }
-        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Switch(checked = chiaSe, onCheckedChange = { chiaSe = it })
             Text(
@@ -254,15 +268,9 @@ private fun ManHinhDo(vm: TrangThaiApp) {
         }
         Button(
             onClick = {
-                vm.batDauDo(
-                    tenNha.ifBlank { "Nhà tôi" },
-                    tenKhu.ifBlank { "Chưa ghi" },
-                    khuVuc,
-                    chiaSe,
-                    goiCuoc,
-                )
+                nhaChon?.let { vm.batDauDo(it, tenKhu.ifBlank { "Chưa ghi" }, chiaSe) }
             },
-            enabled = !vm.dangDo && daCoQuyen,
+            enabled = !vm.dangDo && daCoQuyen && nhaChon != null,
             modifier = Modifier.fillMaxWidth().height(60.dp),
         ) {
             Text(if (vm.dangDo) "Đang đo…" else "Đo và kiểm tra", fontSize = 20.sp, fontWeight = FontWeight.Bold)
@@ -287,6 +295,261 @@ private fun ManHinhDo(vm: TrangThaiApp) {
             "Một lượt đo mất khoảng 1–2 phút. Hãy đứng yên tại chỗ cần kiểm tra trong lúc đo.",
             style = MaterialTheme.typography.bodySmall,
         )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ManHinhNha(vm: TrangThaiApp) {
+    val danhSachNha by vm.danhSachNha.collectAsState()
+    // Form: dangSua = null la dang them moi; dangSuaId giu ho so dang sua
+    var dangMoForm by remember { mutableStateOf(false) }
+    var dangSuaId by remember { mutableStateOf<Long?>(null) }
+    var fTenNha by remember { mutableStateOf("") }
+    var fDuong by remember { mutableStateOf("") }
+    var fPhuong by remember { mutableStateOf("") }
+    var fQuan by remember { mutableStateOf("") }
+    var fThanhPho by remember { mutableStateOf("") }
+    var fNhaMangChon by remember { mutableStateOf<String?>(null) }
+    var fNhaMangKhac by remember { mutableStateOf("") }
+    var moMenuNhaMang by remember { mutableStateOf(false) }
+    var fGoiCuoc by remember { mutableStateOf<Int?>(null) }
+    var moMenuGoiCuoc by remember { mutableStateOf(false) }
+    var loiForm by remember { mutableStateOf<String?>(null) }
+    var thongBaoXoa by remember { mutableStateOf<String?>(null) }
+
+    fun moFormMoi() {
+        dangSuaId = null
+        fTenNha = ""; fDuong = ""; fPhuong = ""; fQuan = ""; fThanhPho = ""
+        fNhaMangChon = null; fNhaMangKhac = ""; fGoiCuoc = null
+        loiForm = null
+        dangMoForm = true
+    }
+
+    fun moFormSua(nha: NhaEntity) {
+        dangSuaId = nha.id
+        fTenNha = nha.tenNha
+        fDuong = nha.duong ?: ""
+        fPhuong = nha.phuong ?: ""
+        fQuan = nha.quan
+        fThanhPho = nha.thanhPho
+        val nm = nha.nhaMang?.takeIf { it.isNotBlank() }
+        if (nm == null) {
+            fNhaMangChon = null; fNhaMangKhac = ""
+        } else if (nm in LUA_CHON_NHA_MANG && nm != "Khác") {
+            fNhaMangChon = nm; fNhaMangKhac = ""
+        } else {
+            fNhaMangChon = "Khác"; fNhaMangKhac = nm
+        }
+        fGoiCuoc = nha.goiCuocMbps
+        loiForm = null
+        dangMoForm = true
+    }
+
+    fun luuForm() {
+        if (fTenNha.isBlank() || fQuan.isBlank() || fThanhPho.isBlank()) {
+            loiForm = "Cần nhập đủ: Tên nhà, Quận/Huyện và Tỉnh/Thành phố."
+            return
+        }
+        val nhaMangThuc = when (fNhaMangChon) {
+            null -> null
+            "Khác" -> fNhaMangKhac.trim().ifBlank { null }
+            else -> fNhaMangChon
+        }
+        val idCu = dangSuaId
+        if (idCu == null) {
+            vm.themNha(
+                NhaEntity(
+                    tenNha = fTenNha.trim(),
+                    duong = fDuong.trim().ifBlank { null },
+                    phuong = fPhuong.trim().ifBlank { null },
+                    quan = fQuan.trim(),
+                    thanhPho = fThanhPho.trim(),
+                    nhaMang = nhaMangThuc,
+                    goiCuocMbps = fGoiCuoc,
+                ),
+            ) { dangMoForm = false }
+        } else {
+            val goc = danhSachNha.firstOrNull { it.id == idCu } ?: return
+            vm.suaNha(
+                goc.copy(
+                    tenNha = fTenNha.trim(),
+                    duong = fDuong.trim().ifBlank { null },
+                    phuong = fPhuong.trim().ifBlank { null },
+                    quan = fQuan.trim(),
+                    thanhPho = fThanhPho.trim(),
+                    nhaMang = nhaMangThuc,
+                    goiCuocMbps = fGoiCuoc,
+                ),
+            ) { dangMoForm = false }
+        }
+    }
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text("Hồ sơ nhà / modem", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "Mỗi nhà 1 hồ sơ: địa chỉ là khóa để máy chủ tổng hợp đường truyền theo khu vực, " +
+                "nhà mạng và gói cước khai 1 lần tại đây.",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        if (danhSachNha.isEmpty() && !dangMoForm) {
+            Text("Chưa có hồ sơ nhà nào.")
+        }
+        for (nha in danhSachNha) {
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(nha.tenNha, fontWeight = FontWeight.Bold)
+                    Text(nha.diaChiGop(), style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        listOfNotNull(
+                            nha.nhaMang?.takeIf { it.isNotBlank() },
+                            "Gói " + nhanGoiCuoc(nha.goiCuocMbps),
+                        ).joinToString(" · "),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { moFormSua(nha) }) { Text("Sửa") }
+                        OutlinedButton(
+                            onClick = {
+                                vm.xoaNha(nha) { ok ->
+                                    thongBaoXoa = if (ok) {
+                                        "Đã xóa nhà \"${nha.tenNha}\"."
+                                    } else {
+                                        "Nhà \"${nha.tenNha}\" đã có lượt đo nên không xóa được — " +
+                                            "dữ liệu đo của nhà được giữ nguyên."
+                                    }
+                                }
+                            },
+                        ) { Text("Xóa") }
+                    }
+                }
+            }
+        }
+        thongBaoXoa?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        if (!dangMoForm) {
+            Button(onClick = { moFormMoi() }, modifier = Modifier.fillMaxWidth()) {
+                Text("Thêm nhà")
+            }
+        } else {
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        if (dangSuaId == null) "Thêm nhà mới" else "Sửa hồ sơ nhà",
+                        fontWeight = FontWeight.Bold,
+                    )
+                    OutlinedTextField(
+                        value = fTenNha,
+                        onValueChange = { fTenNha = it },
+                        label = { Text("Tên nhà (ví dụ: Nhà tôi, Nhà bạn An) *") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                    )
+                    OutlinedTextField(
+                        value = fDuong,
+                        onValueChange = { fDuong = it },
+                        label = { Text("Đường (không bắt buộc)") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                    )
+                    OutlinedTextField(
+                        value = fPhuong,
+                        onValueChange = { fPhuong = it },
+                        label = { Text("Phường / Xã") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                    )
+                    OutlinedTextField(
+                        value = fQuan,
+                        onValueChange = { fQuan = it },
+                        label = { Text("Quận / Huyện *") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                    )
+                    OutlinedTextField(
+                        value = fThanhPho,
+                        onValueChange = { fThanhPho = it },
+                        label = { Text("Tỉnh / Thành phố *") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                    )
+                    ExposedDropdownMenuBox(
+                        expanded = moMenuNhaMang,
+                        onExpandedChange = { moMenuNhaMang = it },
+                    ) {
+                        OutlinedTextField(
+                            value = fNhaMangChon ?: "Chưa chọn",
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text("Nhà mạng") },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = moMenuNhaMang) },
+                            modifier = Modifier.fillMaxWidth().menuAnchor(),
+                            singleLine = true,
+                        )
+                        ExposedDropdownMenu(
+                            expanded = moMenuNhaMang,
+                            onDismissRequest = { moMenuNhaMang = false },
+                        ) {
+                            for (nm in LUA_CHON_NHA_MANG) {
+                                DropdownMenuItem(
+                                    text = { Text(nm) },
+                                    onClick = {
+                                        fNhaMangChon = nm
+                                        moMenuNhaMang = false
+                                    },
+                                )
+                            }
+                        }
+                    }
+                    if (fNhaMangChon == "Khác") {
+                        OutlinedTextField(
+                            value = fNhaMangKhac,
+                            onValueChange = { fNhaMangKhac = it },
+                            label = { Text("Tên nhà mạng khác") },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                        )
+                    }
+                    ExposedDropdownMenuBox(
+                        expanded = moMenuGoiCuoc,
+                        onExpandedChange = { moMenuGoiCuoc = it },
+                    ) {
+                        OutlinedTextField(
+                            value = nhanGoiCuoc(fGoiCuoc),
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text("Tốc độ gói cước đang dùng") },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = moMenuGoiCuoc) },
+                            modifier = Modifier.fillMaxWidth().menuAnchor(),
+                            singleLine = true,
+                        )
+                        ExposedDropdownMenu(
+                            expanded = moMenuGoiCuoc,
+                            onDismissRequest = { moMenuGoiCuoc = false },
+                        ) {
+                            for ((giaTri, nhan) in LUA_CHON_GOI_CUOC) {
+                                DropdownMenuItem(
+                                    text = { Text(nhan) },
+                                    onClick = {
+                                        fGoiCuoc = giaTri
+                                        moMenuGoiCuoc = false
+                                    },
+                                )
+                            }
+                        }
+                    }
+                    loiForm?.let {
+                        Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { luuForm() }) { Text("Lưu hồ sơ") }
+                        OutlinedButton(onClick = { dangMoForm = false }) { Text("Hủy") }
+                    }
+                }
+            }
+        }
     }
 }
 

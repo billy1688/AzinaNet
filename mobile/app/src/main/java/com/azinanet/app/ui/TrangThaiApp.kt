@@ -11,7 +11,10 @@ import com.azinanet.app.GhiLogPhienDo
 import com.azinanet.app.QuyTrinhDo
 import com.azinanet.app.data.AzinaNetDb
 import com.azinanet.app.data.KhoLuotDo
+import com.azinanet.app.data.KhoNha
 import com.azinanet.app.data.LuotDoEntity
+import com.azinanet.app.data.MIGRATION_1_2
+import com.azinanet.app.data.NhaEntity
 import com.azinanet.app.dongbo.CaiDatState
 import com.azinanet.app.dongbo.DongBoMayChu
 import com.azinanet.app.dongbo.QuanLyCaiDat
@@ -20,12 +23,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-enum class Man { DO, KET_QUA, LICH_SU, CAI_DAT }
+enum class Man { DO, NHA, KET_QUA, LICH_SU, CAI_DAT }
 
 /** Trang thai toan app: dieu huong, tien do do, du lieu luot do va cai dat. */
 class TrangThaiApp(app: Application) : AndroidViewModel(app) {
-    private val db = Room.databaseBuilder(app, AzinaNetDb::class.java, "azinanet.db").build()
+    private val db = Room.databaseBuilder(app, AzinaNetDb::class.java, "azinanet.db")
+        .addMigrations(MIGRATION_1_2)
+        .build()
     private val khoLuotDo = KhoLuotDo(db.luotDoDao())
+    private val khoNha = KhoNha(db.nhaDao())
     val ghiLog = GhiLogPhienDo(app)
     private val quanLyCaiDat = QuanLyCaiDat(app)
     private val quyTrinhDo = QuyTrinhDo(app, khoLuotDo, ghiLog)
@@ -33,6 +39,8 @@ class TrangThaiApp(app: Application) : AndroidViewModel(app) {
     val caiDat: StateFlow<CaiDatState> = quanLyCaiDat.state
         .stateIn(viewModelScope, SharingStarted.Eagerly, CaiDatState())
     val danhSachLuot: StateFlow<List<LuotDoEntity>> = khoLuotDo.danhSach()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val danhSachNha: StateFlow<List<NhaEntity>> = khoNha.danhSach()
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     var manHienTai by mutableStateOf(Man.DO)
@@ -62,25 +70,43 @@ class TrangThaiApp(app: Application) : AndroidViewModel(app) {
         manHienTai = Man.KET_QUA
     }
 
-    fun layGoiCuoc(tenNha: String, traVe: (Int?) -> Unit) {
-        viewModelScope.launch { traVe(quanLyCaiDat.goiCuocCua(tenNha)) }
+    fun themNha(nha: NhaEntity, onXong: () -> Unit) {
+        viewModelScope.launch {
+            khoNha.them(nha)
+            onXong()
+        }
     }
 
-    fun batDauDo(tenNha: String, tenKhu: String, khuVuc: String, chiaSe: Boolean, goiCuocMbps: Int?) {
+    fun suaNha(nha: NhaEntity, onXong: () -> Unit) {
+        viewModelScope.launch {
+            khoNha.capNhat(nha)
+            onXong()
+        }
+    }
+
+    /** Chi xoa nha chua co luot do nao; da co luot thi tra false de UI bao ro. */
+    fun xoaNha(nha: NhaEntity, onKetQua: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            if (khoLuotDo.demTheoNha(nha.id) > 0) {
+                onKetQua(false)
+            } else {
+                khoNha.xoa(nha)
+                onKetQua(true)
+            }
+        }
+    }
+
+    fun batDauDo(nha: NhaEntity, tenKhu: String, chiaSe: Boolean) {
         if (dangDo) return
         dangDo = true
         tienDo = emptyMap()
         viewModelScope.launch {
             try {
                 val cd = caiDat.value
-                quanLyCaiDat.luuTenNha(tenNha)
-                quanLyCaiDat.luuGoiCuoc(tenNha, goiCuocMbps)
                 val entity = quyTrinhDo.chay(
-                    tenNha = tenNha,
+                    nha = nha,
                     tenKhu = tenKhu,
-                    khuVucHanhChinh = khuVuc,
                     chiaSeAnDanh = chiaSe,
-                    goiCuocMbps = goiCuocMbps,
                     serverUrl = cd.serverUrl,
                     apiKey = cd.apiKey,
                     onTienDo = { phan, trangThai ->
