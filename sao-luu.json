@@ -1,0 +1,19 @@
+{
+  "id": "azinanet",
+  "db": [
+    "database/database.sqlite"
+  ],
+  "hang_doi": null,
+  "dich_vu": {
+    "cong_web": 8764,
+    "mau_tien_trinh": [
+      "artisan serve.*8764",
+      "-S 0.0.0.0:8764"
+    ],
+    "khoi_dong": "khoi-dong.sh"
+  },
+  "loai_tru": [
+    "vendor",
+    "node_modules"
+  ]
+}
